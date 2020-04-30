@@ -1,0 +1,37 @@
+
+/*
+ *  Define Pin Map Headers
+ *
+ *  Created on: Apr 25, 2020
+ *
+ *  Author: Coskun ERGAN
+ */
+ 
+ 
+#define ST_CP_595_pin_low   _pc2=0 
+#define ST_CP_595_pin_high  _pc2=1
+#define SH_CP_595_pin_low  	_pc3=0 
+#define SH_CP_595_pin_high  _pc3=1 
+#define DS_595_pin_low   	_pc1=0	 
+#define DS_595_pin_high   	_pc1=1
+
+#define BEEP_ON         _tm0pc1=1
+#define BEEP_OFF        _tm0pc1=0
+
+#define KEY_ON_OFF		4
+#define KEY_LOCK		8
+#define KEY_TIMER		1
+#define KEY_BOOST		2
+#define KEY_ZONE1		(1<<12)
+#define KEY_ZONE2		(2<<12)
+#define KEY_ZONE3		(128<<8)
+#define KEY_ZONE4		(64<<8)
+#define KEY_S1			16
+#define KEY_S2			32
+#define KEY_S3			(4<<8)
+#define KEY_S4			(2<<8)
+#define KEY_S5			128
+#define KEY_S6			64
+
+#define disableinterrupt() 	_emi=0
+#define enableinterrupt() 	_emi=1
