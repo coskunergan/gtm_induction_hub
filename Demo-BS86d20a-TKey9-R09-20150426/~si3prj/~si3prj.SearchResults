@@ -1,0 +1,41 @@
+---- LQ86F121.h Matches (1 in 1 files) ----
+Main.c (e:\(xfd)\lq86f121-fh1111\lq86f121-pwm):#include "LQ86F121.h"
+---- noPan_6sec Matches (9 in 4 files) ----
+Data.h (e:\(xfd)\!@电磁炉项目\面板-控制板\its683b2ai$-独立触控\its683b2ai-in3c05-(p^13)-fh1117-emc\user_program):403
+        unsigned char   noPan_6sec[5];              //noPan_5sec
+        unsigned char   check_oven[5];              //Detect5sec ovens.check_oven[ovenfocus]
+        unsigned char   noPanClose[5];              //无锅1分钟,关闭炉头
+Isr_timer.c (e:\(xfd)\!@电磁炉项目\面板-控制板\its683b2ai$-独立触控\its683b2ai-in3c05-(p^13)-fh1117-emc\user_program):403
+                ovens.noPan_6sec[ovenfocus]=9;      //减(-)按键,设置锅具检测延时信号!
+                ovens.check_oven[ovenfocus]=0;      //锅具异常,5秒钟后,给出提示!
+
+Isr_timer.c (e:\(xfd)\!@电磁炉项目\面板-控制板\its683b2ai$-独立触控\its683b2ai-in3c05-(p^13)-fh1117-emc\user_program):600
+                        if(ovens.noPan_6sec[jj]>0)
+                        {
+                            if(--ovens.noPan_6sec[jj]==0 )
+                                 ovens.check_oven[jj]=15;
+                        }
+Scan_relay.c (e:\(xfd)\!@电磁炉项目\面板-控制板\its683b2ai$-独立触控\its683b2ai-in3c05-(p^13)-fh1117-emc\user_program):262
+                                ovens.noPan_6sec[i]=5;
+                            }
+
+Scan_relay.c (e:\(xfd)\!@电磁炉项目\面板-控制板\its683b2ai$-独立触控\its683b2ai-in3c05-(p^13)-fh1117-emc\user_program):325
+                                ovens.noPan_6sec[i]=5;
+                            }
+
+Scan_relay.c (e:\(xfd)\!@电磁炉项目\面板-控制板\its683b2ai$-独立触控\its683b2ai-in3c05-(p^13)-fh1117-emc\user_program):387
+                                ovens.noPan_6sec[i]=5;
+                            }
+
+User_loop.c (e:\(xfd)\!@电磁炉项目\面板-控制板\its683b2ai$-独立触控\its683b2ai-in3c05-(p^13)-fh1117-emc\user_program):781
+                    ovens.noPan_6sec[ovenfocus]=6;          //减(-)按键,设置锅具检测延时信号!
+                    ovens.check_oven[ovenfocus]=0;          //锅具异常,5秒钟后,给出提示!
+
+User_loop.c (e:\(xfd)\!@电磁炉项目\面板-控制板\its683b2ai$-独立触控\its683b2ai-in3c05-(p^13)-fh1117-emc\user_program):879
+                    ovens.noPan_6sec[ovenfocus]=5;          //加(+)按键,设置锅具检测延时信号!
+                    ovens.check_oven[ovenfocus]=0;          //锅具异常,5秒钟后,给出提示!
+
+User_loop.c (e:\(xfd)\!@电磁炉项目\面板-控制板\its683b2ai$-独立触控\its683b2ai-in3c05-(p^13)-fh1117-emc\user_program):920
+            ovens.noPan_6sec[jj]=6;
+            ovens.check_oven[jj]=0;
+            ovens.noPanClose[jj]=0;
