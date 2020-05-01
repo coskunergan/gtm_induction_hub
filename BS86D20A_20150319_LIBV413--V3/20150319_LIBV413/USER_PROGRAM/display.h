@@ -24,10 +24,7 @@ typedef enum
 
 #define DISPLAY_DB1 DISPLAY_1
 #define DISPLAY_DB2 DISPLAY_2
-#define DISPLAY_A	DISPLAY_5
-#define DISPLAY_B	DISPLAY_6
-#define DISPLAY_C	DISPLAY_4
-#define DISPLAY_D	DISPLAY_3
+#define DISPLAY_ZONE(x)  (x+2)
 
 #define seg_a	7
 #define seg_b	6
@@ -41,14 +38,15 @@ typedef enum
 
 #define comm_1 7
 #define comm_2 6
-#define comm_3 4
-#define comm_4 3
-#define comm_5 2
-#define comm_6 1
+#define comm_3 2
+#define comm_4 1
+#define comm_5 3
+#define comm_6 4
 
 //#define catode_display 1
 
 void Refresh_Display(void);
+void Display_CharacterWrite(Display_t sel, char value);
 void Display_DotPointWrite(Display_t sel, bool dot_point);
 void Display_HexNumberWrite(Display_t sel, uint8_t value);
 void Display_IntNumberWrite(Display_t sel, uint8_t value);
