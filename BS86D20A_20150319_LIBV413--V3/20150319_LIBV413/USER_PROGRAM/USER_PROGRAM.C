@@ -13,7 +13,7 @@ typedef enum
 {
 	SYSTEM_OFF,	
 	SYSTEM_ON,	
-	KEYS_LOCK	
+	SYSTEM_LOCK	
 }System_t;
 
 typedef enum 
@@ -37,15 +37,8 @@ typedef enum
 	STEP_7,
 	STEP_8,
 	STEP_9,
-	STEP_P
+	STEP_BOOST
 }OvenStep_t;
-
-typedef enum 
-{
-	OVEN_OFF,	
-	OVEN_ON,	
-	OVEN_BOOST
-}Oven_t;
 
 volatile union {
     unsigned char value;
@@ -60,7 +53,6 @@ volatile union {
     };
 }TimeEvent;
 
-
 volatile uint16_t timecounter=0;
 volatile uint16_t BeepXms=0;
 uint16_t Key_Value=0;
@@ -68,7 +60,10 @@ System_t System=0;
 Zone_t Select_Zone=ZONE_NONE;
 uint8_t Pressed_Time=0;
 OvenStep_t Oven_Step[4]={STEP_0};
-Oven_t Oven_State[4]={OVEN_OFF};
+uint8_t Slider_Value=0;
+uint8_t Show_Time=0;
+uint8_t System_Off_Timeout=0;
+uint8_t Display_Info_Timeout=0;
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
@@ -100,7 +95,6 @@ DEFINE_ISR( TIMER_ISR, 0x1C )
 			}
 		}
 	}
-
     if(BeepXms!=0)
     {
     	BeepXms--;
@@ -110,7 +104,6 @@ DEFINE_ISR( TIMER_ISR, 0x1C )
     {
     	BEEP_OFF;
     }
-
 }
 /****************************************************************************/
 DEFINE_ISR( UART_TXD_RXD, 0x2C )
@@ -128,8 +121,7 @@ DEFINE_ISR( UART_TXD_RXD, 0x2C )
 		{
 		   /* Buffer is empty. Turn off TXBL */		   
 		   _txen=0;
-		}	
-			
+		}				
     }
 
     if(_rxif)
@@ -184,11 +176,22 @@ void Timer_Menu_Procces(void)
 			Display_DotPointWrite(DISPLAY_DB1,FALSE);						
 			Display_DotPointWrite(DISPLAY_DB2,FALSE);						
 		break;
-		case KEYS_LOCK:
-			Display_CharacterWrite(DISPLAY_DB1, 'L');
-			Display_CharacterWrite(DISPLAY_DB2, 'o');
-			Display_DotPointWrite(DISPLAY_DB1,FALSE);						
-			Display_DotPointWrite(DISPLAY_DB2,FALSE);			
+		case SYSTEM_LOCK:
+			if(Display_Info_Timeout < LOCK_KEY_DISPLAY_TIMEOUT)
+			{
+				Display_CharacterWrite(DISPLAY_DB1, 'L');
+				Display_CharacterWrite(DISPLAY_DB2, 'o');
+				Display_DotPointWrite(DISPLAY_DB1,FALSE);						
+				Display_DotPointWrite(DISPLAY_DB2,FALSE);			
+			}
+			else
+			{
+				Display_Info_Timeout=LOCK_KEY_DISPLAY_TIMEOUT;
+				Display_CharacterWrite(DISPLAY_DB1, ' ');
+				Display_CharacterWrite(DISPLAY_DB2, ' ');
+				Display_DotPointWrite(DISPLAY_DB1,FALSE);						
+				Display_DotPointWrite(DISPLAY_DB2,FALSE);
+			}
 		break;				
 	}	
 }
@@ -200,25 +203,44 @@ void Zone_Menu_Procces(Zone_t zone)
 		case SYSTEM_OFF:			
 			Display_CharacterWrite(DISPLAY_ZONE(zone), ' ');
 			Display_DotPointWrite(DISPLAY_ZONE(zone),FALSE);
+			Oven_Step[zone]=STEP_0;
 		break;
-		case SYSTEM_ON:
-			if(Oven_State[zone]==OVEN_ON)
+		case SYSTEM_ON:			
+			if(Select_Zone == zone)
 			{
-				Display_IntNumberWrite(DISPLAY_ZONE(zone), Oven_Step[zone]);
-			}
-			else if(Oven_State[zone]==OVEN_OFF)
-			{
-				if(Select_Zone == zone)
+				Oven_Step[zone]=Slider_Value;
+				if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
 				{
 					Display_IntNumberWrite(DISPLAY_ZONE(zone), Oven_Step[zone]);
 				}
 				else
 				{
-					Display_CharacterWrite(DISPLAY_ZONE(zone), '-');
-					Display_DotPointWrite(DISPLAY_ZONE(zone),FALSE);					
-				}					
+					Display_CharacterWrite(DISPLAY_ZONE(zone), ' ');
+				}
+			}	
+			else if(Oven_Step[zone]>STEP_0)
+			{
+				System_Off_Timeout=0;
+				Display_IntNumberWrite(DISPLAY_ZONE(zone), Oven_Step[zone]);
+			}
+			else
+			{
+				Display_CharacterWrite(DISPLAY_ZONE(zone), '-');
+				Display_DotPointWrite(DISPLAY_ZONE(zone),FALSE);									
 			}						
-		break;		
+		break;	
+		case SYSTEM_LOCK:			
+			if(Oven_Step[zone]>STEP_0)
+			{
+				System_Off_Timeout=0;
+				Display_IntNumberWrite(DISPLAY_ZONE(zone), Oven_Step[zone]);
+			}
+			else
+			{
+				Display_CharacterWrite(DISPLAY_ZONE(zone), '-');
+				Display_DotPointWrite(DISPLAY_ZONE(zone),FALSE);									
+			}
+		break;			
 		default:
 		break;
 	}	
@@ -239,6 +261,13 @@ void USER_PROGRAM(void)
     if(TimeEvent.ms_100)
     {
     	TimeEvent.ms_100=0;
+    	Display_Info_Timeout++;
+    	Show_Time++;
+    	if(Show_Time>MENU_TIMEOUT)
+    	{
+    		Show_Time=0;
+    		Select_Zone=ZONE_NONE;
+    	}    	 
     	if(Key_Value)
     	{
     		Pressed_Time++;
@@ -251,7 +280,7 @@ void USER_PROGRAM(void)
 		Zone_Menu_Procces(ZONE1);
 		Zone_Menu_Procces(ZONE2);
 		Zone_Menu_Procces(ZONE3);
-		Zone_Menu_Procces(ZONE4);    	
+		Zone_Menu_Procces(ZONE4);   		 	
     }
     if(TimeEvent.ms_200)
     {
@@ -260,14 +289,19 @@ void USER_PROGRAM(void)
     if(TimeEvent.sec_1)
     {
     	TimeEvent.sec_1=0;
-		BeepXms=20;
+    	System_Off_Timeout++;
+    	if(System_Off_Timeout>SYSTEM_OFF_TIMEOUT)
+    	{
+    		System_Off_Timeout=0;
+    		System=SYSTEM_OFF;	
+    	}       	
         Uart_Send_Buffer((uint8_t*)"Coskun ERGAN\r\n",14);
     }
     if(TimeEvent.min_1)
     {
     	TimeEvent.min_1=0;
-    }
-//-------------------------------    
+    }  
+//------------------------------- 
 	if(SCAN_CYCLEF)
 	{
 		GET_KEY_BITMAP();
@@ -280,40 +314,26 @@ void USER_PROGRAM(void)
 		enableinterrupt();
 	}
 //-------------------------------
-	if(Key_Value && Pressed_Time == 0 )
-	{
+	if(Key_Value && Pressed_Time == 0 )// tounch keys
+	{				
+		System_Off_Timeout=0;
+		Display_Info_Timeout=0;
 		Pressed_Time++;
-		if(System==SYSTEM_OFF)
-		{
-			if(Key_Value == KEY_ON_OFF) // 3 second
-			{
-				BeepXms=500;
-				Select_Zone=ZONE_NONE;
-				System=SYSTEM_ON;
-			}
-		}
-		else if(System==KEYS_LOCK)
-		{
+		if(System==SYSTEM_LOCK)
+		{			
 			if(Key_Value == KEY_ON_OFF)
 			{
-				System=SYSTEM_OFF;
-			}
-			else if(Key_Value == KEY_LOCK)
-			{
-				System=SYSTEM_ON;
+				BeepXms=KEY_BEEP_MS;
+				System=SYSTEM_OFF;				
 			}
 		}
-		else
+		else if(System==SYSTEM_ON)
 		{			
-			BeepXms=20;			
+			BeepXms=KEY_BEEP_MS;									
 			switch(Key_Value)
 			{
-				case KEY_ON_OFF:
-					System=SYSTEM_OFF;			
-					break;
-				case KEY_LOCK:
-					Select_Zone=ZONE_NONE;
-					System=KEYS_LOCK;
+				case KEY_ON_OFF:					
+					System=SYSTEM_OFF;	
 					break;
 				case KEY_TIMER:
 					break;
@@ -326,7 +346,9 @@ void USER_PROGRAM(void)
 						}
 						else
 						{
+							Show_Time=0;
 							Select_Zone=ZONE1;
+							Slider_Value=Oven_Step[ZONE1];
 						}
 					break;
 				case KEY_ZONE2:
@@ -336,7 +358,9 @@ void USER_PROGRAM(void)
 						}
 						else
 						{
+							Show_Time=0;
 							Select_Zone=ZONE2;
+							Slider_Value=Oven_Step[ZONE2];
 						}
 					break;
 				case KEY_ZONE3:
@@ -346,7 +370,9 @@ void USER_PROGRAM(void)
 						}
 						else
 						{
+							Show_Time=0;
 							Select_Zone=ZONE3;
+							Slider_Value=Oven_Step[ZONE3];
 						}
 					break;
 				case KEY_ZONE4:
@@ -356,25 +382,77 @@ void USER_PROGRAM(void)
 						}
 						else
 						{
+							Show_Time=0;
 							Select_Zone=ZONE4;
+							Slider_Value=Oven_Step[ZONE4];
 						}
-					break;
-				case KEY_S1:
-					break;
-				case KEY_S2:
-					break;
-				case KEY_S3:
-					break;
-				case KEY_S4:
-					break;
-				case KEY_S5:
-					break;
-				case KEY_S6:
 					break;
 				default:
 					break;
 			}
 		}
+	}
+	if(Key_Value && Pressed_Time != 0 )// pressed keys
+	{
+		Show_Time=0;
+		if((Key_Value == KEY_ON_OFF) && (System==SYSTEM_OFF) && (Pressed_Time == ONOFF_KEY_LONG_PRESS_TIME))
+		{
+			BeepXms=START_BEEP_MS;
+			Select_Zone=ZONE_NONE;
+			System=SYSTEM_ON;
+		}
+		if((Key_Value == KEY_LOCK) && (System!=SYSTEM_OFF) && (Pressed_Time == LOCK_KEY_LONG_PRESS_TIME))		
+		{
+			BeepXms=KEY_BEEP_MS;
+			if(System==SYSTEM_LOCK)
+			{
+				System=SYSTEM_ON;
+			}
+			else
+			{
+				Select_Zone=ZONE_NONE;
+				System=SYSTEM_LOCK;	
+				Display_Info_Timeout=0;							
+			}
+		}
+		switch(Key_Value)
+		{
+			case KEY_S1:
+				Slider_Value=0;
+				break;
+			case KEY_S1|KEY_S2:
+				Slider_Value=0;
+				break;					
+			case KEY_S2:
+				Slider_Value=1;
+				break;
+			case KEY_S2|KEY_S3:
+				Slider_Value=2;
+				break;					
+			case KEY_S3:
+				Slider_Value=3;
+				break;
+			case KEY_S3|KEY_S4:
+				Slider_Value=4;
+				break;					
+			case KEY_S4:
+				Slider_Value=5;
+				break;
+			case KEY_S4|KEY_S5:
+				Slider_Value=6;
+				break;						
+			case KEY_S5:
+				Slider_Value=7;
+				break;
+			case KEY_S5|KEY_S6:
+				Slider_Value=8;
+				break;					
+			case KEY_S6:
+				Slider_Value=9;
+				break;
+			default:
+				break;
+		}	
 	}
 //-------------------------------
 }

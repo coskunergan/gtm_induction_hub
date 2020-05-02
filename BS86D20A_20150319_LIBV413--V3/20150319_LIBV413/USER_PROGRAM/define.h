@@ -18,6 +18,15 @@
 #define BEEP_ON         _tm0pc1=1
 #define BEEP_OFF        _tm0pc1=0
 
+#define KEY_BEEP_MS   	200
+#define START_BEEP_MS   500
+#define MENU_TIMEOUT    100
+#define MENU_SHOW_TIME  10
+#define ONOFF_KEY_LONG_PRESS_TIME 30
+#define LOCK_KEY_LONG_PRESS_TIME 30
+#define LOCK_KEY_DISPLAY_TIMEOUT 20
+#define SYSTEM_OFF_TIMEOUT  60
+
 #define KEY_ON_OFF		4
 #define KEY_LOCK		8
 #define KEY_TIMER		1
