@@ -20,12 +20,16 @@
 
 #define KEY_BEEP_MS   	200
 #define START_BEEP_MS   500
-#define MENU_TIMEOUT    100
+#define MENU_TIMEOUT    50
 #define MENU_SHOW_TIME  10
 #define ONOFF_KEY_LONG_PRESS_TIME 30
 #define LOCK_KEY_LONG_PRESS_TIME 30
 #define LOCK_KEY_DISPLAY_TIMEOUT 20
 #define SYSTEM_OFF_TIMEOUT  60
+#define BOOST_TIMER   300
+//---------------------------
+#define POWER_LIMIT  2800
+//---------------------------
 
 #define KEY_ON_OFF		4
 #define KEY_LOCK		8

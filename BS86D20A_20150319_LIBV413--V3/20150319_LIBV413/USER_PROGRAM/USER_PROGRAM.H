@@ -13,6 +13,8 @@
 //#include    "..\MAIN_PROGRAM_V102\MAIN_PROGRAM_V102.H" 
 #include    "..\BS86D20A_LIBV413\BS86D20A_LIBV413.CEX"
 
+#include  "power_table.h"
+
 #include  "define.h"
 
 #include  "typedef.h"

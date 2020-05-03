@@ -64,6 +64,13 @@ uint8_t Slider_Value=0;
 uint8_t Show_Time=0;
 uint8_t System_Off_Timeout=0;
 uint8_t Display_Info_Timeout=0;
+uint16_t Boost_Timeout[4]={0};
+const uint8_t Table_Zone[4][11]={
+						{POWER_TABLE_ZONE1},
+						{POWER_TABLE_ZONE2},
+						{POWER_TABLE_ZONE3},
+						{POWER_TABLE_ZONE4},
+						};
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
@@ -165,6 +172,25 @@ void USER_PROGRAM_INITIAL()
  	  BeepXms=500;
 }
 /****************************************************************************/
+void Boost_Timer_Procces(void)
+{
+	uint8_t i;
+	for(i=0;i<4;i++)
+	{
+	    if(Boost_Timeout[i] != 0)
+	   	{    		
+	    	Boost_Timeout[i]--;
+	    	if(Boost_Timeout[i]==0)
+	    	{
+	    		if(Oven_Step[i]==STEP_BOOST)
+	    		{
+	    			Oven_Step[i]=STEP_9;	
+	    		}		
+	    	}
+	   	}
+	} 	   	   		
+}
+/****************************************************************************/
 void Timer_Menu_Procces(void)
 {
 	switch(System)
@@ -196,6 +222,78 @@ void Timer_Menu_Procces(void)
 	}	
 }
 /****************************************************************************/
+void Decrease_High_Step_Zone(void)
+{
+	Zone_t zone1,zone2,zone3;
+	
+	switch(Select_Zone)
+	{
+		case ZONE1: 
+			zone1=ZONE2;
+			zone2=ZONE3;
+			zone3=ZONE4;
+		break;	
+		case ZONE2: 
+			zone1=ZONE1;
+			zone2=ZONE3;
+			zone3=ZONE4;
+		break;
+		case ZONE3: 
+			zone1=ZONE1;
+			zone2=ZONE2;
+			zone3=ZONE4;
+		break;
+		case ZONE4: 
+		default:
+			zone1=ZONE1;
+			zone2=ZONE2;
+			zone3=ZONE3;				
+		break;			
+	}
+	if((Oven_Step[zone1] >= Oven_Step[zone2]) && (Oven_Step[zone1] >= Oven_Step[zone3]))
+	{
+		Oven_Step[zone1]--;
+	}	
+	else if((Oven_Step[zone2] >= Oven_Step[zone1]) && (Oven_Step[zone2] >= Oven_Step[zone3]))
+	{
+		Oven_Step[zone2]--;
+	}
+	else if((Oven_Step[zone3] >= Oven_Step[zone1]) && (Oven_Step[zone3] >= Oven_Step[zone2]))
+	{
+		Oven_Step[zone3]--;
+	}		
+}
+/****************************************************************************/
+void Power_Limit_Procces(void)
+{
+	uint8_t i;
+	uint16_t power;
+	do
+	{
+		power=0;
+		for(i=0;i<4;i++)
+		{
+			if(Table_Zone[i][Oven_Step[i]] < 20)
+			{
+				power+=(uint16_t)Table_Zone[i][Oven_Step[i]] * 50;
+			}
+			else
+			{
+				power+=((uint16_t)(Table_Zone[i][Oven_Step[i]] - 20) * 100) + 1000;
+			}	
+		}	
+		//DisplayDB_IntNumberWrite(power/100);// TEST
+		if(power > POWER_LIMIT)
+		{		
+			Decrease_High_Step_Zone();
+		}
+		else
+		{
+			break;	
+		}		
+	}while(1);
+}
+/****************************************************************************/
 void Zone_Menu_Procces(Zone_t zone)
 {	
 	switch(System)
@@ -211,7 +309,14 @@ void Zone_Menu_Procces(Zone_t zone)
 				Oven_Step[zone]=Slider_Value;
 				if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
 				{
-					Display_IntNumberWrite(DISPLAY_ZONE(zone), Oven_Step[zone]);
+					if(Oven_Step[zone] == STEP_BOOST)
+					{
+						Display_CharacterWrite(DISPLAY_ZONE(zone), 'P');
+					}
+					else
+					{
+						Display_IntNumberWrite(DISPLAY_ZONE(zone), Oven_Step[zone]);
+					}
 				}
 				else
 				{
@@ -221,7 +326,14 @@ void Zone_Menu_Procces(Zone_t zone)
 			else if(Oven_Step[zone]>STEP_0)
 			{
 				System_Off_Timeout=0;
-				Display_IntNumberWrite(DISPLAY_ZONE(zone), Oven_Step[zone]);
+				if(Oven_Step[zone] == STEP_BOOST)
+				{
+					Display_CharacterWrite(DISPLAY_ZONE(zone), 'P');
+				}
+				else
+				{
+					Display_IntNumberWrite(DISPLAY_ZONE(zone), Oven_Step[zone]);
+				}
 			}
 			else
 			{
@@ -233,7 +345,14 @@ void Zone_Menu_Procces(Zone_t zone)
 			if(Oven_Step[zone]>STEP_0)
 			{
 				System_Off_Timeout=0;
-				Display_IntNumberWrite(DISPLAY_ZONE(zone), Oven_Step[zone]);
+				if(Oven_Step[zone] == STEP_BOOST)
+				{
+					Display_CharacterWrite(DISPLAY_ZONE(zone), 'P');
+				}
+				else
+				{
+					Display_IntNumberWrite(DISPLAY_ZONE(zone), Oven_Step[zone]);
+				}
 			}
 			else
 			{
@@ -275,12 +394,13 @@ void USER_PROGRAM(void)
     	else
     	{
     		Pressed_Time=0;
-    	}
+    	}    	
 		Timer_Menu_Procces();
 		Zone_Menu_Procces(ZONE1);
 		Zone_Menu_Procces(ZONE2);
 		Zone_Menu_Procces(ZONE3);
 		Zone_Menu_Procces(ZONE4);   		 	
+		Power_Limit_Procces();
     }
     if(TimeEvent.ms_200)
     {
@@ -289,6 +409,7 @@ void USER_PROGRAM(void)
     if(TimeEvent.sec_1)
     {
     	TimeEvent.sec_1=0;
+    	Boost_Timer_Procces();
     	System_Off_Timeout++;
     	if(System_Off_Timeout>SYSTEM_OFF_TIMEOUT)
     	{
@@ -338,6 +459,11 @@ void USER_PROGRAM(void)
 				case KEY_TIMER:
 					break;
 				case KEY_BOOST:
+					Slider_Value=STEP_BOOST;
+					if(Select_Zone!=ZONE_NONE)																
+					{
+					  Boost_Timeout[Select_Zone]=BOOST_TIMER;	
+					}
 					break;
 				case KEY_ZONE1:
 						if(Select_Zone==ZONE1)
@@ -346,7 +472,7 @@ void USER_PROGRAM(void)
 						}
 						else
 						{
-							Show_Time=0;
+							Show_Time=0;							
 							Select_Zone=ZONE1;
 							Slider_Value=Oven_Step[ZONE1];
 						}
@@ -414,7 +540,7 @@ void USER_PROGRAM(void)
 				System=SYSTEM_LOCK;	
 				Display_Info_Timeout=0;							
 			}
-		}
+		}		
 		switch(Key_Value)
 		{
 			case KEY_S1:
