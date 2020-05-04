@@ -365,8 +365,56 @@ void Zone_Menu_Procces(Zone_t zone)
 	}	
 }
 /****************************************************************************/
-void USER_PROGRAM(void)
+uint16_t Calc_CRC16(uint8_t *pData, uint8_t length)
 {
+    uint8_t j;
+    uint16_t reg_crc = 0xFFFF;
+
+    while(length--)
+    {
+        reg_crc^=*pData++;
+
+        for(j=0;j<8;j++)
+        {
+            if(reg_crc&0x01)
+                reg_crc=(reg_crc>>1)^0xA001;
+            else
+                reg_crc=reg_crc>>1;
+        }
+    } 
+    return reg_crc;
+}
+/****************************************************************************/
+void Send_Command_Ovens(void)
+{
+	static uint8_t oven=0;
+	uint8_t uart_buffer[9];
+	uint16_t crc;
+	
+	oven++;
+	oven%=4;
+	
+	uart_buffer[0]='T';
+	uart_buffer[1]='X';
+	uart_buffer[2]='A';
+	uart_buffer[3]=':';
+	
+	uart_buffer[4]=(oven<<6);
+	uart_buffer[4]|=Table_Zone[oven][Oven_Step[oven]];
+	
+	crc=Calc_CRC16(uart_buffer,5);
+	
+	uart_buffer[5]=(uint8_t)(crc>>8);	
+	uart_buffer[6]=(uint8_t)(crc);	
+	
+	uart_buffer[7]='\r';	
+	uart_buffer[8]='\n';
+	
+	Uart_Send_Buffer(uart_buffer,9);		
+}
+/****************************************************************************/
+void USER_PROGRAM(void)
+{	
 //-------------------------------
     if(TimeEvent.ms_1)
     {
@@ -405,6 +453,7 @@ void USER_PROGRAM(void)
     if(TimeEvent.ms_200)
     {
     	TimeEvent.ms_200=0;
+    	Send_Command_Ovens();
     }
     if(TimeEvent.sec_1)
     {
@@ -415,8 +464,7 @@ void USER_PROGRAM(void)
     	{
     		System_Off_Timeout=0;
     		System=SYSTEM_OFF;	
-    	}       	
-        Uart_Send_Buffer((uint8_t*)"Coskun ERGAN\r\n",14);
+    	}       	        
     }
     if(TimeEvent.min_1)
     {
