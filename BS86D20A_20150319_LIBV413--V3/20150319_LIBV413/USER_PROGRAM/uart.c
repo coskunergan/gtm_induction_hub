@@ -9,61 +9,104 @@
 #include "uart.h"
 
 static uint8_t txBuffer[TX_BUFFER_SIZE];
-static uint8_t start = 0;
-static uint8_t end = 0;
+static uint8_t txstart = 0;
+static uint8_t txend = 0;
+
+static uint8_t rxBuffer[RX_BUFFER_SIZE];
+static uint8_t rxstart = 0;
+static uint8_t rxend = 0;
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
-bool uart_pop(uint8_t *b)
+bool tx_pop(uint8_t *b)
 {				
-  	if ( end - start == 0 ) 
+  	if ( txend - txstart == 0 ) 
   	{
     	return FALSE;
   	}
   
-  	*b = txBuffer[start];
+  	*b = txBuffer[txstart];
   
-  	if ( ++start >= TX_BUFFER_SIZE ) 
+  	if ( ++txstart >= TX_BUFFER_SIZE ) 
  	{
-    	start = 0;
+    	txstart = 0;
   	}  
   	return TRUE;
 }
 /****************************************************************************/
-void uart_push(uint8_t b)
+void tx_push(uint8_t b)
 {
-  	if ( (end - start) % TX_BUFFER_SIZE == (TX_BUFFER_SIZE - 1) ) 
+  	if ( (txend - txstart) % TX_BUFFER_SIZE == (TX_BUFFER_SIZE - 1) ) 
   	{
   		/* Avoid overflow */
     	return;
-  	}
-  
-  	txBuffer[end] = b;
-  	if ( ++end >= TX_BUFFER_SIZE ) 
+  	}  
+  	txBuffer[txend] = b;
+  	if ( ++txend >= TX_BUFFER_SIZE ) 
   	{
-    	end = 0;
+    	txend = 0;
   	}
 }
 /****************************************************************************/
-void Uart_Send_Byte(uint8_t byte)
-{		
-    disableinterrupt();		
-	uart_push(byte);
-    enableinterrupt();	    		
+bool rx_pop(uint8_t *b)
+{				
+  	if ( rxend - rxstart == 0 ) 
+  	{
+    	return FALSE;
+  	}
+  
+  	*b = rxBuffer[rxstart];
+  
+  	if ( ++rxstart >= RX_BUFFER_SIZE ) 
+ 	{
+    	rxstart = 0;
+  	}  
+  	return TRUE;
+}
+/****************************************************************************/
+void rx_push(uint8_t b)
+{
+  	if ( (rxend - rxstart) % RX_BUFFER_SIZE == (RX_BUFFER_SIZE - 1) ) 
+  	{
+  		/* Avoid overflow */
+    	return;
+  	}  
+  	rxBuffer[rxend] = b;
+  	if ( ++rxend >= RX_BUFFER_SIZE ) 
+  	{
+    	rxend = 0;
+  	}
 }
 /****************************************************************************/
 void Uart_Send_Buffer(uint8_t *ptr, uint8_t size)
 {	
+	if(size == 0)
+    {
+    	return;	
+    }
     disableinterrupt();	
+    if(_tidle)
+    {
+		_rxen=0;    	
+   	 	_txr_rxr=*ptr++;	
+   	 	size--;
+    }
 	while(size--)
 	{
-		uart_push(*ptr++);		
-	}
+		tx_push(*ptr++);		
+    }
 	enableinterrupt();	
-	
-	_tidle=0;
-	_txen=1;	
-	_txr_rxr=0;		
+}
+/****************************************************************************/
+uint8_t Uart_Get_Buffer(uint8_t *ptr)
+{	
+	uint8_t size=0;
+	while(rx_pop(ptr))
+	{
+		ptr++;	
+		size++;
+	}
+	return size;
 }
 /****************************************************************************/
 /****************************************************************************/

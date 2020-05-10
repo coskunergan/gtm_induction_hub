@@ -65,6 +65,8 @@ uint8_t Show_Time=0;
 uint8_t System_Off_Timeout=0;
 uint8_t Display_Info_Timeout=0;
 uint16_t Boost_Timeout[4]={0};
+uint8_t Rx_Timeout_MS=0;
+uint8_t Rx_Done_Flag=0;
 const uint8_t Table_Zone[4][11]={
 						{POWER_TABLE_ZONE1},
 						{POWER_TABLE_ZONE2},
@@ -79,6 +81,15 @@ DEFINE_ISR( TIMER_ISR, 0x1C )
 	_ptma1f=0;
 
 	timecounter++;
+	
+	if(Rx_Timeout_MS)
+	{		
+		Rx_Timeout_MS--;
+		if(Rx_Timeout_MS == 0)
+		{
+			Rx_Done_Flag=1;	
+		}	
+	}
 
 	TimeEvent.ms_1=1;
 	if((timecounter % 10)==0)
@@ -113,27 +124,31 @@ DEFINE_ISR( TIMER_ISR, 0x1C )
     }
 }
 /****************************************************************************/
+uint8_t Gelen_Buffer[64];
+uint8_t Gelen_Byte=0;
 DEFINE_ISR( UART_TXD_RXD, 0x2C )
 {
 	uint8_t b;
 
-    if(_tidle)
+    if(_txif)
     {       
-    	_tidle=0; 		
-		if ( uart_pop(&b) == TRUE ) 
+    	_txif=0; 	    	
+		if ( tx_pop(&b) == TRUE ) 
 		{
 		   _txr_rxr = b;		   		   
 		} 
 		else 
 		{
 		   /* Buffer is empty. Turn off TXBL */		   
-		   _txen=0;
+		   _rxen=1;
 		}				
     }
 
     if(_rxif)
-    {
-        _rxif=0;
+    {           	
+    	_rxif=0;
+    	Rx_Timeout_MS=7; // 7ms ~3.5 bytes to 4800 baudrate
+        rx_push(_txr_rxr);           
     }
 }
 /****************************************************************************/
@@ -166,10 +181,10 @@ void USER_PROGRAM_INITIAL()
       _ct0pau = 0;
 
       _ucr1= _1000_0000;
-      _ucr2= _0010_0010;
+      _ucr2= _1110_0101;
       _brg = 206;
       _uarte=1;
- 	  BeepXms=500;
+ //	  BeepXms=500;
 }
 /****************************************************************************/
 void Boost_Timer_Procces(void)
@@ -415,6 +430,16 @@ void Send_Command_Ovens(void)
 /****************************************************************************/
 void USER_PROGRAM(void)
 {	
+//-------------------------------
+	if(Rx_Done_Flag)
+	{
+	    Rx_Done_Flag=0;
+    	Gelen_Byte=Uart_Get_Buffer(Gelen_Buffer);    	    	    	        				
+    	if(Gelen_Buffer[0]== 'R' && Gelen_Buffer[1]== 'X' && Gelen_Buffer[2]== 'A' && Gelen_Buffer[3]== ':')
+    	{		    	 
+    		BeepXms=50; 
+    	}
+	}
 //-------------------------------
     if(TimeEvent.ms_1)
     {

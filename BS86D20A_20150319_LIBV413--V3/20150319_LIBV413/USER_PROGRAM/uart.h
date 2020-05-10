@@ -11,10 +11,12 @@
 
 #include "USER_PROGRAM.H"
 
-#define TX_BUFFER_SIZE  64
+#define TX_BUFFER_SIZE  16
+#define RX_BUFFER_SIZE  16
 
-bool uart_pop(uint8_t *b);
-void Uart_Send_Byte(uint8_t byte);
+bool tx_pop(uint8_t *b);
+void rx_push(uint8_t b);
 void Uart_Send_Buffer(uint8_t *ptr, uint8_t size);
+uint8_t Uart_Get_Buffer(uint8_t *ptr);
 
 #endif 
