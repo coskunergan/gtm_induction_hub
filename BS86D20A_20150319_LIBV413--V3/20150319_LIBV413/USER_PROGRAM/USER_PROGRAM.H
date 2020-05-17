@@ -25,4 +25,6 @@
 
 #include  "uart.h"
 
+#include  "fan_control.h"
+
 #endif 

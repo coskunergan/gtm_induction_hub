@@ -199,7 +199,11 @@ void USER_PROGRAM_INITIAL()
       _ucr2= _1110_0101;
       _brg = 206;
       _uarte=1;
+         
  //	  BeepXms=500;
+ 
+ 	   FanSpeed_Control_AB(FAN_OFF);
+ 	   FanSpeed_Control_CD(FAN_OFF);
 }
 /****************************************************************************/
 void Boost_Timer_Procces(void)
@@ -631,6 +635,50 @@ void USER_PROGRAM(void)
     		System_Off_Timeout=0;
     		System=SYSTEM_OFF;	
     	}       	        
+    	switch(Oven_Step[ZONE1]|Oven_Step[ZONE2])    		
+    	{
+    		case 0:
+    		FanSpeed_Control_AB(FAN_OFF);		
+    		break;
+    		case 1:
+    		case 2:  	    		
+    		FanSpeed_Control_AB(FAN_SILENCE);
+    		break;
+    		case 3:
+    		case 4:  	    		
+    		FanSpeed_Control_AB(FAN_LOW);
+    		break;   
+    		case 5:
+    		case 6:   	    		
+    		case 7: 
+    		FanSpeed_Control_AB(FAN_MID);
+    		case 8:  
+    		default: 	    		
+    		FanSpeed_Control_AB(FAN_MAX);    		
+    		break;    		 		
+    	}
+    	switch(Oven_Step[ZONE2]|Oven_Step[ZONE3])    		
+    	{
+    		case 0:
+    		FanSpeed_Control_CD(FAN_OFF);		
+    		break;
+    		case 1:
+    		case 2:  	    		
+    		FanSpeed_Control_CD(FAN_SILENCE);
+    		break;
+    		case 3:
+    		case 4:  	    		
+    		FanSpeed_Control_CD(FAN_LOW);
+    		break;   
+    		case 5:
+    		case 6:   	    		
+    		case 7: 
+    		FanSpeed_Control_CD(FAN_MID);
+    		case 8:  
+    		default: 	    		
+    		FanSpeed_Control_CD(FAN_MAX);    		
+    		break;    		 		
+    	}    	
     }
     if(TimeEvent.min_1)
     {

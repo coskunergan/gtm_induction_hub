@@ -7,7 +7,7 @@
  *  Author: Coskun ERGAN
  */
  
- 
+  
 #define ST_CP_595_pin_low   _pc2=0 
 #define ST_CP_595_pin_high  _pc2=1
 #define SH_CP_595_pin_low  	_pc3=0 
@@ -16,7 +16,16 @@
 #define DS_595_pin_high   	_pc1=1
 
 #define BEEP_ON         _tm0pc1=1
-#define BEEP_OFF        _tm0pc1=0
+#define BEEP_OFF        _tm0pc1=0  
+
+#define Relay_Pull()    _pa1=1
+#define Relay_Zero()    _pa1=0
+
+#define FAN_AB_RUN()    _pd0=1
+#define FAN_AB_OFF()    _pd0=0
+
+#define FAN_CD_RUN()    _pd3=1
+#define FAN_CD_OFF()    _pd3=0
 
 #define KEY_BEEP_MS   	200
 #define START_BEEP_MS   500
