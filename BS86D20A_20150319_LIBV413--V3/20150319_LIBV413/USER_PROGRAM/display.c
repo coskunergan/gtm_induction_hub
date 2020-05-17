@@ -43,6 +43,9 @@ const uint8_t display_characters[]=
 	(dbit(seg_d)|dbit(seg_e)|dbit(seg_f)),// L
 	(dbit(seg_c)|dbit(seg_d)|dbit(seg_e)|dbit(seg_g)),// o
 	(dbit(seg_a)|dbit(seg_b)|dbit(seg_e)|dbit(seg_f)|dbit(seg_g)),// P
+	(dbit(seg_e)|dbit(seg_g)),// R	
+	(dbit(seg_b)|dbit(seg_d)|dbit(seg_f)|dbit(seg_g)),// U	
+	(dbit(seg_d)),// _	
 	0  // ' ' off
 };
 uint8_t display_buffer[NUMBEROFDISPLAY];
@@ -108,13 +111,16 @@ void Display_CharacterWrite(Display_t sel, char value)
 		case  'C':
 		case  'D':
 		case  'E':
-		case  'F':temp=value-'A';break;
+		case  'F':temp=(value-'A')+10;break;
 		case  '-':temp=16;break;
 		case  '=':temp=17;break;		
 		case  'L':temp=18;break;
 		case  'o':temp=19;break;
 		case  'P':temp=20;break;
-		case  ' ':temp=21;break;
+		case  'R':temp=21;break;
+		case  'U':temp=22;break;
+		case  '_':temp=23;break;				
+		case  ' ':temp=24;break;
 		default: temp=16; break;//'-'
 	}	
 	Write_Display(sel, display_characters[temp]);
