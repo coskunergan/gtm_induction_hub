@@ -384,6 +384,10 @@ void Zone_Menu_Procces(Zone_t zone)
 					case NO_CONNECTION_NTC:
 						display_char[0]='E';
 						display_char[1]='E';
+					break;					
+					case OVERHEAT:
+						display_char[0]='H';
+						display_char[1]='H';					
 					break;
 					default:
 						display_char[0]='E';
@@ -519,11 +523,15 @@ void Get_Command_Ovens(void)
 		     		case 0x00:
 		     			Ovens_Error[ZONE1]=NO_ERROR;
 		     			Oven_Communication_Timeout[ZONE1]=0;
-			     		if((Receive_Buffer[4]&0xC0)==Table_Zone[ZONE1][Oven_Step[ZONE1]])
+			     		if((Receive_Buffer[4]&0xC0)!=0)
 			     		{
 			     			Oven_Start_Timeout[ZONE1]=0;
 			     			Ovens_Error[ZONE1]&=~NO_CONNECTION_OVEN;
 			     		}
+			     		if(Receive_Buffer[4]&0x08)
+				    	{
+				    		Ovens_Error[ZONE1]|=OVERHEAT;
+				    	}				     		
 			     		if(Receive_Buffer[5]&0x40)
 				    	{
 				    		Ovens_Error[ZONE1]|=NO_CONNECTION_NTC;
@@ -533,11 +541,15 @@ void Get_Command_Ovens(void)
 		     		case 0x40:
 		     			Ovens_Error[ZONE2]=NO_ERROR;
 		     			Oven_Communication_Timeout[ZONE2]=0;
-			     		if((Receive_Buffer[4]&0xC0)==Table_Zone[ZONE2][Oven_Step[ZONE2]])
+			     		if((Receive_Buffer[4]&0xC0)!=0)
 			     		{
 			     			Oven_Start_Timeout[ZONE2]=0;
 			     			Ovens_Error[ZONE2]&=~NO_CONNECTION_OVEN;
 			     		}	
+			     		if(Receive_Buffer[4]&0x08)
+				    	{
+				    		Ovens_Error[ZONE2]|=OVERHEAT;
+				    	}				     		
 			     		if(Receive_Buffer[5]&0x40)
 				    	{
 				    		Ovens_Error[ZONE2]|=NO_CONNECTION_NTC;
@@ -547,11 +559,15 @@ void Get_Command_Ovens(void)
 		     		case 0x80:
 		     			Ovens_Error[ZONE3]=NO_ERROR;
 		     			Oven_Communication_Timeout[ZONE3]=0;	
-			     		if((Receive_Buffer[4]&0xC0)==Table_Zone[ZONE3][Oven_Step[ZONE3]])
+			     		if((Receive_Buffer[4]&0xC0)!=0)
 			     		{
 			     			Oven_Start_Timeout[ZONE3]=0;
 			     			Ovens_Error[ZONE3]&=~NO_CONNECTION_OVEN;
 			     		}	
+			     		if(Receive_Buffer[4]&0x08)
+				    	{
+				    		Ovens_Error[ZONE3]|=OVERHEAT;
+				    	}				     		
 			     		if(Receive_Buffer[5]&0x40)
 				    	{
 				    		Ovens_Error[ZONE3]|=NO_CONNECTION_NTC;
@@ -561,15 +577,19 @@ void Get_Command_Ovens(void)
 		     		case 0xC0:
 		     			Ovens_Error[ZONE4]=NO_ERROR;
 		     			Oven_Communication_Timeout[ZONE4]=0;
-			     		if((Receive_Buffer[4]&0xC0)==Table_Zone[ZONE4][Oven_Step[ZONE4]])
+			     		if((Receive_Buffer[4]&0xC0)!=0)
 			     		{
 			     			Oven_Start_Timeout[ZONE4]=0;
 			     			Ovens_Error[ZONE4]&=~NO_CONNECTION_OVEN;
 			     		}		   
+			     		if(Receive_Buffer[4]&0x08)
+				    	{
+				    		Ovens_Error[ZONE4]|=OVERHEAT;
+				    	}	
 			     		if(Receive_Buffer[5]&0x40)
 				    	{
 				    		Ovens_Error[ZONE4]|=NO_CONNECTION_NTC;
-				    	}			     		  		
+				    	}						    			     		  		
 		     		break;		     				     				     		
 		     	}		    
 		    }
@@ -634,6 +654,7 @@ void USER_PROGRAM(void)
     	{
     		System_Off_Timeout=0;
     		System=SYSTEM_OFF;	
+    		Relay_Zero();
     	}       	        
     	switch(Oven_Step[ZONE1]|Oven_Step[ZONE2])    		
     	{
@@ -713,6 +734,7 @@ void USER_PROGRAM(void)
 		}
 		else if(System==SYSTEM_ON)
 		{			
+			Relay_Pull();
 			BeepXms=KEY_BEEP_MS;									
 			switch(Key_Value)
 			{
@@ -802,6 +824,7 @@ void USER_PROGRAM(void)
 		}						
 		if((Key_Value == KEY_ON_OFF) && (System==SYSTEM_OFF) && (Pressed_Time == ONOFF_KEY_LONG_PRESS_TIME))
 		{
+			Relay_Pull();
 			BeepXms=START_BEEP_MS;
 			Select_Zone=ZONE_NONE;
 			if(System_Lock_Flag)
