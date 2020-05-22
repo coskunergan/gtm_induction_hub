@@ -20,6 +20,7 @@ typedef enum
 	FAN_MAX
 }FanSpeed_t;
 
+void Fan_Control_Tick_Ms(void);
 void FanSpeed_Control_AB(FanSpeed_t speed);
 void FanSpeed_Control_CD(FanSpeed_t speed);
 

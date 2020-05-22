@@ -48,26 +48,29 @@ const uint8_t display_characters[]=
 	(dbit(seg_d)),// _	
 	0  // ' ' off
 };
-uint8_t display_buffer[NUMBEROFDISPLAY];
+volatile uint8_t display_buffer[NUMBEROFDISPLAY];
 /****************************************************************************/
 void HC595SendValue(uint16_t value) 
 {
-	uint8_t i;
-	for (i=0 ; i<16 ; i++) 
-	{	
-		DS_595_pin_low;
-		if(value & 0x8000)
+	uint16_t i;
+	
+	i=0x8000;
+	while(i)
+	{		
+		if(value & i)
 		{			
 			DS_595_pin_high;
-		}		
+		}
+		else
+		{
+			DS_595_pin_low;
+		}				
 		SH_CP_595_pin_high;
-		value<<=1;		
-		SH_CP_595_pin_low;
-	}
+		i>>=1;		
+		SH_CP_595_pin_low;		
+	}		
 	ST_CP_595_pin_high;
-	_nop();
-	_nop();
-	_nop();
+	_nop();	
 	ST_CP_595_pin_low;
 }
 /****************************************************************************/

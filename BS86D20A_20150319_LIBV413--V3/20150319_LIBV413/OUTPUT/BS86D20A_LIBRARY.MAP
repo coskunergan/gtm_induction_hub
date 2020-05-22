@@ -22,58 +22,60 @@ Input Library File: C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x
      00h     002ch     002fh    0004h      CODE               @UART_TXD_RXD_code (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
      00h     0030h     00ach    007dh      CODE               MAIN_PROGRAM (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\MAIN_PROGRAM_V102.OBJ)
      00h     00adh     05b1h    0505h      CODE               TKS_LIBRARY_CODE (C:\Users\Coskun\AppData\Local\Temp\BS86D20A_LIBV413.OBJ)
-     00h     05b2h     05d3h    0022h      CODE               @ROMDATA_BASE (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     05d4h     05f3h    0020h      CODE               @crom (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     05f4h     0603h    0010h      CODE               @crom (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     00h     0604h     06a8h    00a5h      CODE               _TIMER_ISR (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     06a9h     06dfh    0037h      CODE               _UART_TXD_RXD (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     06e0h     070ch    002dh      CODE               _USER_PROGRAM_INITIAL (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     070dh     0756h    004ah      CODE               _Boost_Timer_Procces (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     0757h     07bbh    0065h      CODE               _Timer_Menu_Procces (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     07bch     088bh    00d0h      CODE               _Decrease_High_Step_Zone (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     088ch     08f2h    0067h      CODE               _Power_Limit_Procces (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     08f3h     0a4fh    015dh      CODE               _Zone_Menu_Procces (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     0a50h     0a7eh    002fh      CODE               _Calc_CRC16 (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     0a7fh     0adbh    005dh      CODE               _Send_Command_Ovens (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     0adch     0b66h    008bh      CODE               _Get_Command_Ovens (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     0b67h     0e26h    02c0h      CODE               _USER_PROGRAM (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     0e27h     0e4eh    0028h      CODE               _tx_pop (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
-     00h     0e4fh     0e89h    003bh      CODE               _tx_push (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
-     00h     0e8ah     0eb1h    0028h      CODE               _rx_pop (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
-     00h     0eb2h     0eech    003bh      CODE               _rx_push (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
-     00h     0eedh     0f18h    002ch      CODE               _Uart_Send_Buffer (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
-     00h     0f19h     0f29h    0011h      CODE               _Uart_Get_Buffer (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
-     00h     0f2ah     0f3ch    0013h      CODE               _HC595SendValue (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     00h     0f3dh     0f65h    0029h      CODE               _Refresh_Display (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     00h     0f66h     0f78h    0013h      CODE               _Write_Display (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     00h     0f79h     0ff9h    0081h      CODE               _Display_CharacterWrite (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     00h     0ffah     100ch    0013h      CODE               _Display_DotPointWrite (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     00h     100dh     101fh    0013h      CODE               _Display_IntNumberWrite (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     00h     1020h     104eh    002fh      CODE               _DisplayDB_IntNumberWrite (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     00h     104fh     106bh    001dh      CODE               _FanSpeed_Control_AB (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\FAN_CONTROL.OBJ)
-     00h     106ch     1089h    001eh      CODE               _FanSpeed_Control_CD (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\FAN_CONTROL.OBJ)
-     00h     108ah     109ch    0013h      CODE               _builtin_holtek_mulhi3_isr00 (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
-     00h     109dh     10b5h    0019h      CODE               _builtin_holtek_divmodqi4_isr00 (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
-     00h     10b6h     10c5h    0010h      CODE               _CROM2PROM (CROM2PROM)
-     00h     10c6h     10eah    0025h      CODE               _builtin_holtek_divmodhi4_isr1c (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
-     00h     10ebh     10fdh    0013h      CODE               _builtin_holtek_mulhi3_isr1c (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
+     00h     05b2h     05d5h    0024h      CODE               @ROMDATA_BASE (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     05d6h     05f5h    0020h      CODE               @crom (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     05f6h     0605h    0010h      CODE               @crom (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     00h     0606h     06c5h    00c0h      CODE               _TIMER_ISR (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     06c6h     06fch    0037h      CODE               _UART_TXD_RXD (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     06fdh     0729h    002dh      CODE               _USER_PROGRAM_INITIAL (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     072ah     0773h    004ah      CODE               _Boost_Timer_Procces (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     0774h     07d8h    0065h      CODE               _Timer_Menu_Procces (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     07d9h     08a8h    00d0h      CODE               _Decrease_High_Step_Zone (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     08a9h     090fh    0067h      CODE               _Power_Limit_Procces (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     0910h     0a6ch    015dh      CODE               _Zone_Menu_Procces (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     0a6dh     0a9bh    002fh      CODE               _Calc_CRC16 (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     0a9ch     0af8h    005dh      CODE               _Send_Command_Ovens (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     0af9h     0b83h    008bh      CODE               _Get_Command_Ovens (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     0b84h     0e38h    02b5h      CODE               _USER_PROGRAM (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     0e39h     0e60h    0028h      CODE               _tx_pop (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
+     00h     0e61h     0e9bh    003bh      CODE               _tx_push (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
+     00h     0e9ch     0ec3h    0028h      CODE               _rx_pop (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
+     00h     0ec4h     0efeh    003bh      CODE               _rx_push (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
+     00h     0effh     0f2ah    002ch      CODE               _Uart_Send_Buffer (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
+     00h     0f2bh     0f3bh    0011h      CODE               _Uart_Get_Buffer (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
+     00h     0f3ch     0f5ch    0021h      CODE               _HC595SendValue (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     00h     0f5dh     0f85h    0029h      CODE               _Refresh_Display (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     00h     0f86h     0f9ch    0017h      CODE               _Write_Display (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     00h     0f9dh     101dh    0081h      CODE               _Display_CharacterWrite (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     00h     101eh     1030h    0013h      CODE               _Display_DotPointWrite (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     00h     1031h     1043h    0013h      CODE               _Display_IntNumberWrite (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     00h     1044h     1072h    002fh      CODE               _DisplayDB_IntNumberWrite (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     00h     1073h     108dh    001bh      CODE               _Fan_Control_Tick_Ms (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\FAN_CONTROL.OBJ)
+     00h     108eh     10b8h    002bh      CODE               _FanSpeed_Control_AB (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\FAN_CONTROL.OBJ)
+     00h     10b9h     10e3h    002bh      CODE               _FanSpeed_Control_CD (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\FAN_CONTROL.OBJ)
+     00h     10e4h     10f6h    0013h      CODE               _builtin_holtek_mulhi3_isr00 (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
+     00h     10f7h     110fh    0019h      CODE               _builtin_holtek_divmodqi4_isr00 (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
+     00h     1110h     111fh    0010h      CODE               _CROM2PROM (CROM2PROM)
+     00h     1120h     1144h    0025h      CODE               _builtin_holtek_divmodhi4_isr1c (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
+     00h     1145h     1157h    0013h      CODE               _builtin_holtek_mulhi3_isr1c (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
+     00h     1158h     1170h    0019h      CODE               _builtin_holtek_divmodqi4_isr1c (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
      00h     0080h     00b4h    0035h      DATA     0.5849    TKS_LIBRARY_DATA0 (C:\Users\Coskun\AppData\Local\Temp\BS86D20A_LIBV413.OBJ)
      00h     00b5h     00b6h    0002h      DATA     3         MAIN_DATA (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\MAIN_PROGRAM_V102.OBJ)
-     00h     00b7h     00b7h    0001h      DATA     104       @data_ra (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
-     00h     00b8h     00b8h    0001h      DATA     127       @data_rb (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
-     00h     00b9h     00b9h    0001h      DATA     112       @data_rc (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
-     00h     00bah     00bah    0001h      DATA     71        @data_rd (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
-     00h     00bbh     00bbh    0001h      DATA     62        @data_re (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
+     00h     00b7h     00b7h    0001h      DATA     100       @data_ra (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
+     00h     00b8h     00b8h    0001h      DATA     123       @data_rb (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
+     00h     00b9h     00b9h    0001h      DATA     110       @data_rc (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
+     00h     00bah     00bah    0001h      DATA     68        @data_rd (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
+     00h     00bbh     00bbh    0001h      DATA     59        @data_re (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
      00h     00bch     00bch    0001h      DATA     34        @data_rf (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
      00h     00bdh     00bdh    0001h      DATA     35        @data_rg (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
      00h     00beh     00beh    0001h      DATA     4         @data_rh (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
      00h     00bfh     00bfh    0001h      DATA     2         @data_r11c (isr:ra~rh)
      00h     00c0h     00c0h    0001h      DATA     2         @data_r21c (isr:ra~rh)
-     00h     00c1h     00c1h    0001h      DATA     5         @data_ra1c (isr:ra~rh)
-     00h     00c2h     00c2h    0001h      DATA     11        @data_rb1c (isr:ra~rh)
-     00h     00c3h     00c3h    0001h      DATA     11        @data_rc1c (isr:ra~rh)
-     00h     00c4h     00c4h    0001h      DATA     5         @data_rd1c (isr:ra~rh)
-     00h     00c5h     00c5h    0001h      DATA     5         @data_re1c (isr:ra~rh)
+     00h     00c1h     00c1h    0001h      DATA     12        @data_ra1c (isr:ra~rh)
+     00h     00c2h     00c2h    0001h      DATA     16        @data_rb1c (isr:ra~rh)
+     00h     00c3h     00c3h    0001h      DATA     16        @data_rc1c (isr:ra~rh)
+     00h     00c4h     00c4h    0001h      DATA     11        @data_rd1c (isr:ra~rh)
+     00h     00c5h     00c5h    0001h      DATA     11        @data_re1c (isr:ra~rh)
      00h     00c6h     00c6h    0001h      DATA     2         @data_r12c (isr:ra~rh)
      00h     00c7h     00c7h    0001h      DATA     2         @data_r22c (isr:ra~rh)
      00h     00c8h     00c8h    0001h      DATA     16        @data_ra2c (isr:ra~rh)
@@ -83,7 +85,7 @@ Input Library File: C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x
      00h     00cch     00cch    0001h      DATA     2         @data_rf2c (isr:ra~rh)
      00h     00cdh     00cdh    0001h      DATA     3         @data_rg2c (isr:ra~rh)
      00h     00ceh     00ceh    0001h      DATA     7         @data_rc2c (isr:ra~rh)
-     00h     00ebh     00ebh    0001h      DATA     2         @HCCINIT___oven_2349 (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     00ebh     00ebh    0001h      DATA     2         @HCCINIT___oven_2351 (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
      00h     00ech     00f3h    0008h      DATA     3.5       @HCCINIT_Ovens_Error (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
      00h     00f4h     00f7h    0004h      DATA     1         @HCCINIT_Oven_Communication_Timeout (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
      00h     00f8h     00fbh    0004h      DATA     0.75      @HCCINIT_Oven_Start_Timeout (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
@@ -108,21 +110,28 @@ Input Library File: C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x
      01h     00dch     00dch    0001h      DATA     4         @HCCINIT_rxstart (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
      01h     00ddh     00ddh    0001h      DATA     4         @HCCINIT_txend (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
      01h     00deh     00deh    0001h      DATA     4         @HCCINIT_txstart (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
-     01h     00dfh     00dfh    0001h      DATA     2         @HCCINIT___step_2219 (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     01h     00e0h     00e0h    0001h      DATA     1         @HCCINIT0_Receive_Byte (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     01h     00e1h     00f0h    0010h      DATA     0.6875    @HCCINIT0_Receive_Buffer (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     01h     00f1h     00f1h    0001h      DATA     0         @HCCINIT0_k (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     01h     00f2h     00f2h    0001h      DATA     1         @HCCINIT0_j (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     01h     00f3h     00f3h    0001h      DATA     1         @HCCINIT0_i (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     01h     00f4h     00f4h    0001h      DATA     18        @HCCINIT0_TimeEvent (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     01h     00f5h     00fah    0006h      DATA     0         @HCCINIT0_display_buffer (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     01h     00fbh     00fbh    0001h      DATA     2         @data_r32c (isr:ra~rh)
-     01h     00fch     00fch    0001h      DATA     2         @data_r42c (isr:ra~rh)
-     01h     00fdh     00fdh    0001h      DATA     2         @data_r52c (isr:ra~rh)
-     01h     00feh     00feh    0001h      DATA     2         @data_r62c (isr:ra~rh)
+     01h     00dfh     00dfh    0001h      DATA     2         @HCCINIT___step_2221 (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     01h     00e0h     00e0h    0001h      DATA     6         @HCCINIT_Pwm_Value_CD (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\FAN_CONTROL.OBJ)
+     01h     00e1h     00e1h    0001h      DATA     6         @HCCINIT_Pwm_Value_AB (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\FAN_CONTROL.OBJ)
+     01h     00e2h     00e2h    0001h      DATA     5         @HCCINIT_Pwm_Counter (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\FAN_CONTROL.OBJ)
+     01h     00e3h     00e3h    0001h      DATA     1         @HCCINIT0_Receive_Byte (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     01h     00e4h     00f3h    0010h      DATA     0.6875    @HCCINIT0_Receive_Buffer (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     01h     00f4h     00f4h    0001h      DATA     0         @HCCINIT0_k (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     01h     00f5h     00f5h    0001h      DATA     1         @HCCINIT0_j (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     01h     00f6h     00f6h    0001h      DATA     1         @HCCINIT0_i (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     01h     00f7h     00f7h    0001h      DATA     14        @HCCINIT0_TimeEvent (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     01h     00f8h     00fdh    0006h      DATA     0         @HCCINIT0_display_buffer (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     01h     00feh     00feh    0001h      DATA     2         @data_r31c (isr:ra~rh)
+     01h     00ffh     00ffh    0001h      DATA     2         @data_r41c (isr:ra~rh)
      02h     0080h     00cfh    0050h      DATA     0         TKS_LIBRARY_DATA2 (C:\Users\Coskun\AppData\Local\Temp\BS86D20A_LIBV413.OBJ)
      02h     00d0h     00dfh    0010h      DATA     0         @HCCINIT0_rxBuffer (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
      02h     00e0h     00efh    0010h      DATA     0         @HCCINIT0_txBuffer (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
+     02h     00f0h     00f0h    0001h      DATA     2         @data_r51c (isr:ra~rh)
+     02h     00f1h     00f1h    0001h      DATA     2         @data_r61c (isr:ra~rh)
+     02h     00f2h     00f2h    0001h      DATA     2         @data_r32c (isr:ra~rh)
+     02h     00f3h     00f3h    0001h      DATA     2         @data_r42c (isr:ra~rh)
+     02h     00f4h     00f4h    0001h      DATA     2         @data_r52c (isr:ra~rh)
+     02h     00f5h     00f5h    0001h      DATA     2         @data_r62c (isr:ra~rh)
      03h     0080h     00cfh    0050h      DATA     0         TKS_LIBRARY_DATA3 (C:\Users\Coskun\AppData\Local\Temp\BS86D20A_LIBV413.OBJ)
 
      Local Sections
@@ -132,25 +141,27 @@ Input Library File: C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x
      00h     00dah     00dah    0000h      LOCAL    0         _TIMER_ISR (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
      00h     00d2h     00d9h    0008h      LOCAL    6.875     _builtin_holtek_divmodhi4_isr1c (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
      00h     00d2h     00d7h    0006h      LOCAL    3.1667    _builtin_holtek_mulhi3_isr1c (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
+     00h     00d2h     00d2h    0000h      LOCAL    0         _Fan_Control_Tick_Ms (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\FAN_CONTROL.OBJ)
+     00h     00d7h     00d7h    0001h      LOCAL    3         _Refresh_Display (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     00h     00cfh     00cfh    0000h      LOCAL    0         _Crom2Prom (CROM2PROM)
+     00h     00d2h     00d3h    0002h      LOCAL    2         _HC595SendValue (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     00h     00d2h     00d6h    0005h      LOCAL    4.6       _builtin_holtek_divmodqi4_isr1c (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
      00h     00d2h     00d2h    0000h      LOCAL    0         @dummy44 (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
      00h     00d1h     00d1h    0001h      LOCAL    1         _UART_TXD_RXD (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
      00h     00cfh     00d0h    0002h      LOCAL    2         _tx_pop (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
-     00h     00cfh     00cfh    0000h      LOCAL    0         _Crom2Prom (CROM2PROM)
      00h     00cfh     00cfh    0001h      LOCAL    2         _rx_push (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
      00h     00dch     00dch    0000h      LOCAL    0         _USER_PROGRAM_INITIAL (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
      00h     00dah     00dbh    0002h      LOCAL    11        _FanSpeed_Control_AB (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\FAN_CONTROL.OBJ)
      00h     00dah     00dbh    0002h      LOCAL    11        _FanSpeed_Control_CD (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\FAN_CONTROL.OBJ)
      00h     00eah     00eah    0001h      LOCAL    3         _USER_PROGRAM (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
-     00h     00dfh     00dfh    0001h      LOCAL    3         _Refresh_Display (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     00h     00dah     00dbh    0002h      LOCAL    2.5       _HC595SendValue (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     00h     00dah     00deh    0005h      LOCAL    11        _builtin_holtek_divmodqi4_isr00 (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
      00h     00dfh     00e0h    0002h      LOCAL    5         _Get_Command_Ovens (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
      00h     00dch     00deh    0003h      LOCAL    3         _Uart_Get_Buffer (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
      00h     00dah     00dbh    0002h      LOCAL    2         _rx_pop (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\UART.OBJ)
      00h     00dah     00dch    0003h      LOCAL    3.3333    _Calc_CRC16 (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
      00h     00e0h     00e0h    0000h      LOCAL    0         _Timer_Menu_Procces (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
+     00h     00dah     00deh    0005h      LOCAL    10.2      _builtin_holtek_divmodqi4_isr00 (C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x\LIB\LIBHOLTEKGCC.LIB)
      00h     00ddh     00dfh    0003h      LOCAL    17        _Display_CharacterWrite (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
-     00h     00dah     00dch    0003h      LOCAL    2.6667    _Write_Display (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
+     00h     00dah     00dch    0003h      LOCAL    3.3333    _Write_Display (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
      00h     00dah     00ddh    0004h      LOCAL    5         _Display_DotPointWrite (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
      00h     00e2h     00e5h    0004h      LOCAL    11.5      _Zone_Menu_Procces (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\USER_PROGRAM.OBJ)
      00h     00dfh     00e1h    0003h      LOCAL    2.6667    _Display_IntNumberWrite (C:\Users\Coskun\Desktop\GTM\gtm_induction_hub\BS86D20A_20150319_LIBV413--V3\20150319_LIBV413\OUTPUT\DISPLAY.OBJ)
@@ -171,22 +182,23 @@ Input Library File: C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x
      0164h              _BS86D20A_LIBV413_INITIAL
      01d7h              _BeepXms
      01bch              _Boost_Timeout
-     070dh              _Boost_Timer_Procces
+     072ah              _Boost_Timer_Procces
      01f0h              _CHECK_KEY_WAKEUP
-     0a50h              _Calc_CRC16
-     10b7h              _Crom2Prom
-     10b6h              _Crom2PromNext
+     0a6dh              _Calc_CRC16
+     1111h              _Crom2Prom
+     1110h              _Crom2PromNext
      0097h              _DATA_BUF
-     07bch              _Decrease_High_Step_Zone
-     1020h              _DisplayDB_IntNumberWrite
-     0f79h              _Display_CharacterWrite
-     0ffah              _Display_DotPointWrite
+     07d9h              _Decrease_High_Step_Zone
+     1044h              _DisplayDB_IntNumberWrite
+     0f9dh              _Display_CharacterWrite
+     101eh              _Display_DotPointWrite
      0010h              _Display_HexNumberWrite
      01c4h              _Display_Info_Timeout
-     100dh              _Display_IntNumberWrite
+     1031h              _Display_IntNumberWrite
      00b4h[0]           _FORCE_CALIBRATEF
-     104fh              _FanSpeed_Control_AB
-     106ch              _FanSpeed_Control_CD
+     108eh              _FanSpeed_Control_AB
+     10b9h              _FanSpeed_Control_CD
+     1073h              _Fan_Control_Tick_Ms
      059ah              _GET_ENV_VALUE
      058eh              _GET_KEY_AMOUNT
      0590h              _GET_KEY_BITMAP
@@ -194,8 +206,8 @@ Input Library File: C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x
      0597h              _GET_RCC_VALUE
      059dh              _GET_REF_VALUE
      0080h              _GLOBE_VARIES
-     0adch              _Get_Command_Ovens
-     0f2ah              _HC595SendValue
+     0af9h              _Get_Command_Ovens
+     0f3ch              _HC595SendValue
      00a5h              _KEY_DATA
      00a2h              _KEY_IO_SEL
      0280h              _KEY_REF
@@ -209,66 +221,71 @@ Input Library File: C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x
      00f8h              _Oven_Start_Timeout
      01c8h              _Oven_Step
      00ech              _Ovens_Error
-     088ch              _Power_Limit_Procces
+     08a9h              _Power_Limit_Procces
      01d0h              _Pressed_Time
-     01e1h              _Receive_Buffer
-     01e0h              _Receive_Byte
-     0f3dh              _Refresh_Display
+     01e4h              _Receive_Buffer
+     01e3h              _Receive_Byte
+     0f5dh              _Refresh_Display
      00feh              _Rx_Done_Flag
      00ffh              _Rx_Timeout_MS
      009fh              _SAMPLE_TIMES
      00b4h[2]           _SCAN_CYCLEF
      00a0h              _STANDBY_TIME
      01d1h              _Select_Zone
-     0a7fh              _Send_Command_Ovens
+     0a9ch              _Send_Command_Ovens
      01c6h              _Show_Time
      01c7h              _Slider_Value
      01d3h              _System
      00fch              _System_Lock_Flag
      01c5h              _System_Off_Timeout
-     0604h              _TIMER_ISR
+     0606h              _TIMER_ISR
      00b4h[5]           _TKS_250MSF
      00b4h[6]           _TKS_500MSF
      00b4h[4]           _TKS_63MSF
      00b4h[1]           _TKS_ACTIVEF
      00b4h              _TKS_FLAGA
      00a1h              _TKS_TIME_BASE
-     05deh              _Table_Zone
-     01f4h              _TimeEvent
-     0757h              _Timer_Menu_Procces
-     06a9h              _UART_TXD_RXD
-     0b67h              _USER_PROGRAM
-     06e0h              _USER_PROGRAM_INITIAL
-     0f19h              _Uart_Get_Buffer
-     0eedh              _Uart_Send_Buffer
-     0f66h              _Write_Display
-     08f3h              _Zone_Menu_Procces
+     05e0h              _Table_Zone
+     01f7h              _TimeEvent
+     0774h              _Timer_Menu_Procces
+     06c6h              _UART_TXD_RXD
+     0b84h              _USER_PROGRAM
+     06fdh              _USER_PROGRAM_INITIAL
+     0f2bh              _Uart_Get_Buffer
+     0effh              _Uart_Send_Buffer
+     0f86h              _Write_Display
+     0910h              _Zone_Menu_Procces
      00e2h              _Zone_Menu_Procces_2
-     108ah              _builtin_holtek_mulhi3_isr00
-     10ebh              _builtin_holtek_mulhi3_isr1c
-     10c6h              _builtin_holtek_udivmodhi4_isr1c
+     10e4h              _builtin_holtek_mulhi3_isr00
+     1145h              _builtin_holtek_mulhi3_isr1c
+     1120h              _builtin_holtek_udivmodhi4_isr1c
      00d2h              _builtin_holtek_udivmodhi4_isr1c_2
-     109dh              _builtin_holtek_udivmodqi4_isr00
-     01f5h              _display_buffer
-     05f4h              _display_characters
-     0600h              _display_coms
-     01f3h              _i
-     01f2h              _j
-     01f1h              _k
-     0e8ah              _rx_pop
-     0eb2h              _rx_push
+     10f7h              _builtin_holtek_udivmodqi4_isr00
+     1158h              _builtin_holtek_udivmodqi4_isr1c
+     01f8h              _display_buffer
+     05f6h              _display_characters
+     0602h              _display_coms
+     01f6h              _i
+     01f5h              _j
+     01f4h              _k
+     0e9ch              _rx_pop
+     0ec4h              _rx_push
      01d9h              _timecounter
-     0e27h              _tx_pop
+     0e39h              _tx_pop
      00cfh              _tx_pop_2
-     0e4fh              _tx_push
+     0e61h              _tx_push
      00bfh              r11c
      00c6h              r12c
      00c0h              r21c
      00c7h              r22c
-     01fbh              r32c
-     01fch              r42c
-     01fdh              r52c
-     01feh              r62c
+     01feh              r31c
+     02f2h              r32c
+     01ffh              r41c
+     02f3h              r42c
+     02f0h              r51c
+     02f4h              r52c
+     02f1h              r61c
+     02f5h              r62c
      00b7h              ra
      00c1h              ra1c
      00c8h              ra2c
@@ -352,19 +369,23 @@ Input Library File: C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x
      01d5h              _Key_Value
      01d7h              _BeepXms
      01d9h              _timecounter
-     01e0h              _Receive_Byte
-     01e1h              _Receive_Buffer
+     01e3h              _Receive_Byte
+     01e4h              _Receive_Buffer
      01f0h              _CHECK_KEY_WAKEUP
-     01f1h              _k
-     01f2h              _j
-     01f3h              _i
-     01f4h              _TimeEvent
-     01f5h              _display_buffer
-     01fbh              r32c
-     01fch              r42c
-     01fdh              r52c
-     01feh              r62c
+     01f4h              _k
+     01f5h              _j
+     01f6h              _i
+     01f7h              _TimeEvent
+     01f8h              _display_buffer
+     01feh              r31c
+     01ffh              r41c
      0280h              _KEY_REF
+     02f0h              r51c
+     02f1h              r61c
+     02f2h              r32c
+     02f3h              r42c
+     02f4h              r52c
+     02f5h              r62c
      0589h              _GET_LIB_VER
      058eh              _GET_KEY_AMOUNT
      0590h              _GET_KEY_BITMAP
@@ -378,60 +399,62 @@ Input Library File: C:\Program Files\Holtek MCU Development Tools\HT-IDE3000V8.x
      00b4h[4]           _TKS_63MSF
      00b4h[5]           _TKS_250MSF
      00b4h[6]           _TKS_500MSF
-     05deh              _Table_Zone
-     05f4h              _display_characters
-     0600h              _display_coms
-     0604h              _TIMER_ISR
-     06a9h              _UART_TXD_RXD
-     06e0h              _USER_PROGRAM_INITIAL
-     070dh              _Boost_Timer_Procces
-     0757h              _Timer_Menu_Procces
-     07bch              _Decrease_High_Step_Zone
-     088ch              _Power_Limit_Procces
-     08f3h              _Zone_Menu_Procces
-     0a50h              _Calc_CRC16
-     0a7fh              _Send_Command_Ovens
-     0adch              _Get_Command_Ovens
-     0b67h              _USER_PROGRAM
-     0e27h              _tx_pop
-     0e4fh              _tx_push
-     0e8ah              _rx_pop
-     0eb2h              _rx_push
-     0eedh              _Uart_Send_Buffer
-     0f19h              _Uart_Get_Buffer
-     0f2ah              _HC595SendValue
-     0f3dh              _Refresh_Display
-     0f66h              _Write_Display
-     0f79h              _Display_CharacterWrite
-     0ffah              _Display_DotPointWrite
-     100dh              _Display_IntNumberWrite
-     1020h              _DisplayDB_IntNumberWrite
-     104fh              _FanSpeed_Control_AB
-     106ch              _FanSpeed_Control_CD
-     108ah              _builtin_holtek_mulhi3_isr00
-     109dh              _builtin_holtek_udivmodqi4_isr00
-     10b6h              _Crom2PromNext
-     10b7h              _Crom2Prom
-     10c6h              _builtin_holtek_udivmodhi4_isr1c
-     10ebh              _builtin_holtek_mulhi3_isr1c
+     05e0h              _Table_Zone
+     05f6h              _display_characters
+     0602h              _display_coms
+     0606h              _TIMER_ISR
+     06c6h              _UART_TXD_RXD
+     06fdh              _USER_PROGRAM_INITIAL
+     072ah              _Boost_Timer_Procces
+     0774h              _Timer_Menu_Procces
+     07d9h              _Decrease_High_Step_Zone
+     08a9h              _Power_Limit_Procces
+     0910h              _Zone_Menu_Procces
+     0a6dh              _Calc_CRC16
+     0a9ch              _Send_Command_Ovens
+     0af9h              _Get_Command_Ovens
+     0b84h              _USER_PROGRAM
+     0e39h              _tx_pop
+     0e61h              _tx_push
+     0e9ch              _rx_pop
+     0ec4h              _rx_push
+     0effh              _Uart_Send_Buffer
+     0f2bh              _Uart_Get_Buffer
+     0f3ch              _HC595SendValue
+     0f5dh              _Refresh_Display
+     0f86h              _Write_Display
+     0f9dh              _Display_CharacterWrite
+     101eh              _Display_DotPointWrite
+     1031h              _Display_IntNumberWrite
+     1044h              _DisplayDB_IntNumberWrite
+     1073h              _Fan_Control_Tick_Ms
+     108eh              _FanSpeed_Control_AB
+     10b9h              _FanSpeed_Control_CD
+     10e4h              _builtin_holtek_mulhi3_isr00
+     10f7h              _builtin_holtek_udivmodqi4_isr00
+     1110h              _Crom2PromNext
+     1111h              _Crom2Prom
+     1120h              _builtin_holtek_udivmodhi4_isr1c
+     1145h              _builtin_holtek_mulhi3_isr1c
+     1158h              _builtin_holtek_udivmodqi4_isr1c
 
 
 ROM Usage Statistics
      Size      Used     Percentage
-     2000h     10ebh    52%
+     2000h     115eh    54%
 
 RAM Usage Statistics
     Bank      Size      Used     Percentage
      00h       0080h     0080h    100%
-     01h       0080h     007fh    99%
-     02h       0080h     0070h    87%
+     01h       0080h     0080h    100%
+     02h       0080h     0076h    92%
      03h       0080h     0050h    62%
      04h       0080h     0000h    0%
      05h       0080h     0000h    0%
-     Total     0300h     01bfh    58%
+     Total     0300h     01c6h    59%
 
 Use Stack Count
-_TIMER_ISR: 1
+_TIMER_ISR: 2
 _UART_TXD_RXD: 2
 _USER_PROGRAM_INITIAL: 1
 _USER_PROGRAM: 4
@@ -443,6 +466,11 @@ Call Tree
         _TIMER_ISR (0)
             _builtin_holtek_divmodhi4_isr1c (1)
             _builtin_holtek_mulhi3_isr1c (1)
+            _Fan_Control_Tick_Ms (1)
+            _Refresh_Display (1)
+                _Crom2Prom (2)
+                _HC595SendValue (2)
+                _builtin_holtek_divmodqi4_isr1c (2)
     @dummy44
         _UART_TXD_RXD (0)
             _tx_pop (1)
@@ -452,10 +480,6 @@ Call Tree
         _FanSpeed_Control_AB (0)
         _FanSpeed_Control_CD (0)
     _USER_PROGRAM
-        _Refresh_Display (0)
-            _Crom2Prom (1)
-            _HC595SendValue (1)
-            _builtin_holtek_divmodqi4_isr00 (1)
         _Get_Command_Ovens (0)
             _Uart_Get_Buffer (1)
                 _rx_pop (2)

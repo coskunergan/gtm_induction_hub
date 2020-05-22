@@ -139,6 +139,8 @@ DEFINE_ISR( TIMER_ISR, 0x1C )
     {
     	BEEP_OFF;
     }
+    Fan_Control_Tick_Ms();
+    Refresh_Display();
 }
 /****************************************************************************/
 DEFINE_ISR( UART_TXD_RXD, 0x2C )
@@ -599,21 +601,14 @@ void Get_Command_Ovens(void)
 /****************************************************************************/
 void USER_PROGRAM(void)
 {	
-    if(TimeEvent.ms_1)
-    {
-    	TimeEvent.ms_1=0;
-    	Refresh_Display();
-//-------------------------------
-		if(Rx_Done_Flag)
-		{
-		    Rx_Done_Flag=0;
-		    Get_Command_Ovens();
-		}
-//-------------------------------    	
-    }
+	if(Rx_Done_Flag)
+	{
+		Rx_Done_Flag=0;
+		Get_Command_Ovens();
+	}
     if(TimeEvent.ms_10)
     {
-    	TimeEvent.ms_10=0;
+    	TimeEvent.ms_10=0;    	
     }
     if(TimeEvent.ms_100)
     {
@@ -673,12 +668,13 @@ void USER_PROGRAM(void)
     		case 6:   	    		
     		case 7: 
     		FanSpeed_Control_AB(FAN_MID);
+    		break;
     		case 8:  
     		default: 	    		
     		FanSpeed_Control_AB(FAN_MAX);    		
     		break;    		 		
     	}
-    	switch(Oven_Step[ZONE2]|Oven_Step[ZONE3])    		
+    	switch(Oven_Step[ZONE3]|Oven_Step[ZONE4])    		
     	{
     		case 0:
     		FanSpeed_Control_CD(FAN_OFF);		
@@ -695,18 +691,15 @@ void USER_PROGRAM(void)
     		case 6:   	    		
     		case 7: 
     		FanSpeed_Control_CD(FAN_MID);
+    		break;    		
     		case 8:  
     		default: 	    		
     		FanSpeed_Control_CD(FAN_MAX);    		
     		break;    		 		
     	}    	
     }
-    if(TimeEvent.min_1)
-    {
-    	TimeEvent.min_1=0;
-    }  
 //------------------------------- 
-	if(SCAN_CYCLEF)
+	if(SCAN_CYCLEF) // 10ms
 	{
 		GET_KEY_BITMAP();
 		Key_Value=0;
