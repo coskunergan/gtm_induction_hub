@@ -41,6 +41,7 @@
 #define BOOST_TIMER   300
 #define MULTI_KEY_FAIL_TIME  100
 #define OVEN_START_TIMEOUT   50
+#define OVEN_EXIT_TIMEOUT    600
 #define OVEN_COMMUNICATION_TIMEOUT 250
 //---------------------------
 #define POWER_LIMIT  2800

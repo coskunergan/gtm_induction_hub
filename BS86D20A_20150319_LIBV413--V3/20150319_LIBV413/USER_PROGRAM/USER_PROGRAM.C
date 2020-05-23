@@ -18,10 +18,13 @@ typedef enum
 
 typedef enum 
 {
-	NO_ERROR=0,	
-	OVERHEAT=1,
-	NO_CONNECTION_NTC=2,
-	NO_CONNECTION_OVEN=4
+	NO_ERROR=0x00,	
+	OVERHEAT=0x01,
+	NO_CONNECTION_NTC=0x02,
+	NO_CONNECTION_OVEN=0x04,
+	IGBT_OVERHEAT=0x08,
+	LOW_VOLTAGE=0x10,
+	HIGH_VOLTAGE=0x20
 }Oven_Error_t;
 
 typedef enum 
@@ -80,12 +83,13 @@ uint8_t System_Lock_Flag=0;
 uint8_t i,j,k;
 uint8_t Receive_Buffer[16];
 uint8_t Receive_Byte;
-uint8_t Oven_Start_Timeout[4]={0};
+uint16_t Oven_Start_Timeout[4]={0};
 uint8_t Oven_Communication_Timeout[4]={0};
 Oven_Error_t Ovens_Error[4]={0};
 uint8_t Show_Version=0;
 uint8_t Fan_Stop_Timeout_AB=0;
 uint8_t Fan_Stop_Timeout_CD=0;
+uint8_t display_test=0;
 const uint8_t Table_Zone[4][11]={
 						{POWER_TABLE_ZONE1},
 						{POWER_TABLE_ZONE2},
@@ -172,7 +176,7 @@ DEFINE_ISR( UART_TXD_RXD, 0x2C )
 }
 /****************************************************************************/
 void USER_PROGRAM_INITIAL(void)
-{
+{	  
 	  _pdc=0;
 	  _pbc=0;
 	  _pac=0x08;
@@ -203,11 +207,24 @@ void USER_PROGRAM_INITIAL(void)
       _ucr2= _1110_0101;
       _brg = 206;
       _uarte=1;
-         
- //	  BeepXms=500;
  
- 	   FanSpeed_Control_AB(FAN_OFF);
- 	   FanSpeed_Control_CD(FAN_OFF);
+ 	  FanSpeed_Control_AB(FAN_OFF);
+ 	  FanSpeed_Control_CD(FAN_OFF);
+ 	   
+      BeepXms=500;
+      
+		Display_CharacterWrite(DISPLAY_DB1, '8');
+		Display_CharacterWrite(DISPLAY_DB2, '8');
+		Display_DotPointWrite(DISPLAY_DB1,TRUE);						
+		Display_DotPointWrite(DISPLAY_DB2,TRUE); 	
+		Display_CharacterWrite(DISPLAY_ZONE(ZONE1), '8');   
+		Display_CharacterWrite(DISPLAY_ZONE(ZONE2), '8');   
+		Display_CharacterWrite(DISPLAY_ZONE(ZONE3), '8');   
+		Display_CharacterWrite(DISPLAY_ZONE(ZONE4), '8'); 
+		Display_DotPointWrite(DISPLAY_ZONE(ZONE1),TRUE);
+		Display_DotPointWrite(DISPLAY_ZONE(ZONE2),TRUE);
+		Display_DotPointWrite(DISPLAY_ZONE(ZONE3),TRUE);
+		Display_DotPointWrite(DISPLAY_ZONE(ZONE4),TRUE);       
 }
 /****************************************************************************/
 void Boost_Timer_Procces(void)
@@ -444,7 +461,7 @@ void Zone_Menu_Procces(Zone_t zone)
 				Ovens_Error[zone]|=NO_CONNECTION_OVEN;							
 				Oven_Step[zone]=STEP_0;
 			}		
-			else if(Ovens_Error[zone])
+			if(Ovens_Error[zone])
 			{	
 				Oven_Step[zone]=STEP_0;
 				switch(Ovens_Error[zone])
@@ -500,7 +517,11 @@ void Zone_Menu_Procces(Zone_t zone)
 				Oven_Start_Timeout[zone]++;				
 				if(Oven_Start_Timeout[zone] > OVEN_START_TIMEOUT)
 				{
-					Oven_Start_Timeout[zone]=OVEN_START_TIMEOUT;
+					if(Oven_Start_Timeout[zone] > OVEN_EXIT_TIMEOUT)
+					{
+						Oven_Start_Timeout[zone]=0;	
+						Oven_Step[zone]=STEP_0;
+					}
 					if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
 					{
 						Display_CharacterWrite(DISPLAY_ZONE(zone), 'U');
@@ -556,7 +577,6 @@ void Send_Command_Ovens(void)
 	uint8_t uart_buffer[9];
 	uint16_t crc;
 	
-	
 	if(oven > 3)
 	{
 		oven=0;	
@@ -588,7 +608,7 @@ void Receive_Packet_Handle(Zone_t zone)
 {
    	Ovens_Error[zone]=NO_ERROR;
    	Oven_Communication_Timeout[zone]=0;
-   	if((Receive_Buffer[4]&0xC0)!=0)
+   	if(Receive_Buffer[4]&0x3F)
    	{
    		Oven_Start_Timeout[zone]=0;
    	}   
@@ -645,6 +665,14 @@ void Get_Command_Ovens(void)
 /****************************************************************************/
 void USER_PROGRAM(void)
 {	
+	if(display_test==0)
+	{		
+		if(TimeEvent.sec_1)
+		{
+			display_test=1;	
+		}
+		return;		
+	}
 	if(Rx_Done_Flag)
 	{
 		Rx_Done_Flag=0;
@@ -692,8 +720,14 @@ void USER_PROGRAM(void)
     	if(System_Off_Timeout>SYSTEM_OFF_TIMEOUT)
     	{
     		System_Off_Timeout=0;
-    		System=SYSTEM_OFF;	
-    		Relay_Zero();
+    		if(System==SYSTEM_ON || System== SYSTEM_LOCK)
+    		{
+    			System=SYSTEM_OFF;		
+    		}
+    		else
+    		{    	    		
+    			Relay_Zero();
+    		}
     	}       	        
     	if(Fan_Stop_Timeout_AB==0)
     	{
