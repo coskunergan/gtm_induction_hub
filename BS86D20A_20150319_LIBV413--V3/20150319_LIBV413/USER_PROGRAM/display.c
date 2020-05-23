@@ -46,6 +46,7 @@ const uint8_t display_characters[]=
 	(dbit(seg_e)|dbit(seg_g)),// R	
 	(dbit(seg_b)|dbit(seg_d)|dbit(seg_f)|dbit(seg_g)),// U	
 	(dbit(seg_d)),// _	
+	(dbit(seg_b)|dbit(seg_c)|dbit(seg_e)|dbit(seg_f)|dbit(seg_g)),// H		
 	0  // ' ' off
 };
 volatile uint8_t display_buffer[NUMBEROFDISPLAY];
@@ -115,6 +116,7 @@ void Display_CharacterWrite(Display_t sel, char value)
 		case  'D':
 		case  'E':
 		case  'F':temp=(value-'A')+10;break;
+		case  'S':temp=5;break;			
 		case  '-':temp=16;break;
 		case  '=':temp=17;break;		
 		case  'L':temp=18;break;
@@ -122,8 +124,9 @@ void Display_CharacterWrite(Display_t sel, char value)
 		case  'P':temp=20;break;
 		case  'R':temp=21;break;
 		case  'U':temp=22;break;
-		case  '_':temp=23;break;				
-		case  ' ':temp=24;break;
+		case  '_':temp=23;break;			
+		case  'H':temp=24;break;	
+		case  ' ':temp=25;break;
 		default: temp=16; break;//'-'
 	}	
 	Write_Display(sel, display_characters[temp]);

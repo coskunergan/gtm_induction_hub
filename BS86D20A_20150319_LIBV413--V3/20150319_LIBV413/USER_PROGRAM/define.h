@@ -7,6 +7,8 @@
  *  Author: Coskun ERGAN
  */
  
+ #define SOFTWARE_VERSION  10
+ #define HARDWARE_VERSION  10
   
 #define ST_CP_595_pin_low   _pc2=0 
 #define ST_CP_595_pin_high  _pc2=1
@@ -33,6 +35,7 @@
 #define MENU_SHOW_TIME  10
 #define ONOFF_KEY_LONG_PRESS_TIME 30
 #define LOCK_KEY_LONG_PRESS_TIME 30
+#define VERSION_SHOW_LONG_PRESS_TIME 30
 #define LOCK_KEY_DISPLAY_TIMEOUT 20
 #define SYSTEM_OFF_TIMEOUT  60
 #define BOOST_TIMER   300

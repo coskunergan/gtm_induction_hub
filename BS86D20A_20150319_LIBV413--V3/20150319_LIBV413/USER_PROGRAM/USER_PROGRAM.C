@@ -84,6 +84,9 @@ uint8_t Receive_Byte;
 uint8_t Oven_Start_Timeout[4]={0};
 uint8_t Oven_Communication_Timeout[4]={0};
 Oven_Error_t Ovens_Error[4]={0};
+uint8_t Show_Version=0;
+uint8_t Fan_Stop_Timeout_AB=0;
+uint8_t Fan_Stop_Timeout_CD=0;
 const uint8_t Table_Zone[4][11]={
 						{POWER_TABLE_ZONE1},
 						{POWER_TABLE_ZONE2},
@@ -229,7 +232,36 @@ void Boost_Timer_Procces(void)
 /****************************************************************************/
 void Timer_Menu_Procces(void)
 {
-	if((Ovens_Error[ZONE1] & NO_CONNECTION_NTC)
+	if(Show_Version == 1)
+	{
+		if((Show_Time % 40) < 10)
+		{
+			Display_CharacterWrite(DISPLAY_DB1, 'H');
+			Display_CharacterWrite(DISPLAY_DB2, 'R');
+			Display_DotPointWrite(DISPLAY_DB1,FALSE);		
+		}	
+		else if(((Show_Time % 40) >= 10) && ((Show_Time % 40) < 20))
+		{
+			Display_CharacterWrite(DISPLAY_DB1, (HARDWARE_VERSION/10)+'0');
+			Display_CharacterWrite(DISPLAY_DB2, (HARDWARE_VERSION%10)+'0');	
+			Display_DotPointWrite(DISPLAY_DB1,TRUE);		
+		}	
+		else if(((Show_Time % 40) >= 20) && ((Show_Time % 40) < 30))
+		{
+			Display_CharacterWrite(DISPLAY_DB1, 'S');
+			Display_CharacterWrite(DISPLAY_DB2, 'R');	
+			Display_DotPointWrite(DISPLAY_DB1,FALSE);	
+		}	
+		else if((Show_Time % 40) >= 30)
+		{
+			Display_CharacterWrite(DISPLAY_DB1, (SOFTWARE_VERSION/10)+'0');
+			Display_CharacterWrite(DISPLAY_DB2, (SOFTWARE_VERSION%10)+'0');	
+			Display_DotPointWrite(DISPLAY_DB1,TRUE);		
+		}				
+								
+		Display_DotPointWrite(DISPLAY_DB2,FALSE);	
+	}
+	else if((Ovens_Error[ZONE1] & NO_CONNECTION_NTC)
 	|| (Ovens_Error[ZONE2] & NO_CONNECTION_NTC)
 	|| (Ovens_Error[ZONE3] & NO_CONNECTION_NTC)
 	|| (Ovens_Error[ZONE4] & NO_CONNECTION_NTC))
@@ -238,9 +270,8 @@ void Timer_Menu_Procces(void)
 		Display_CharacterWrite(DISPLAY_DB2, '3');			
 		Display_DotPointWrite(DISPLAY_DB1,FALSE);						
 		Display_DotPointWrite(DISPLAY_DB2,FALSE);		
-		return;
 	}
-	if(MultiKey_Fail_Flag)
+	else if(MultiKey_Fail_Flag)
 	{
 		if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
 		{
@@ -254,34 +285,36 @@ void Timer_Menu_Procces(void)
 		}		
 		Display_DotPointWrite(DISPLAY_DB1,FALSE);						
 		Display_DotPointWrite(DISPLAY_DB2,FALSE);		
-		return;
 	}
-	switch(System)
+	else
 	{
-		case SYSTEM_OFF:			
-		case SYSTEM_ON:
-			Display_CharacterWrite(DISPLAY_DB1, ' ');
-			Display_CharacterWrite(DISPLAY_DB2, ' ');
-			Display_DotPointWrite(DISPLAY_DB1,FALSE);						
-			Display_DotPointWrite(DISPLAY_DB2,FALSE);						
-		break;
-		case SYSTEM_LOCK:				
-			if(Display_Info_Timeout < LOCK_KEY_DISPLAY_TIMEOUT)
-			{
-				Display_CharacterWrite(DISPLAY_DB1, 'L');
-				Display_CharacterWrite(DISPLAY_DB2, 'o');
-				Display_DotPointWrite(DISPLAY_DB1,FALSE);						
-				Display_DotPointWrite(DISPLAY_DB2,FALSE);			
-			}			
-			else
-			{
-				Display_Info_Timeout=LOCK_KEY_DISPLAY_TIMEOUT;
+		switch(System)
+		{
+			case SYSTEM_OFF:			
+			case SYSTEM_ON:
 				Display_CharacterWrite(DISPLAY_DB1, ' ');
 				Display_CharacterWrite(DISPLAY_DB2, ' ');
 				Display_DotPointWrite(DISPLAY_DB1,FALSE);						
-				Display_DotPointWrite(DISPLAY_DB2,FALSE);
-			}
-		break;				
+				Display_DotPointWrite(DISPLAY_DB2,FALSE);						
+			break;
+			case SYSTEM_LOCK:				
+				if(Display_Info_Timeout < LOCK_KEY_DISPLAY_TIMEOUT)
+				{
+					Display_CharacterWrite(DISPLAY_DB1, 'L');
+					Display_CharacterWrite(DISPLAY_DB2, 'o');
+					Display_DotPointWrite(DISPLAY_DB1,FALSE);						
+					Display_DotPointWrite(DISPLAY_DB2,FALSE);			
+				}			
+				else
+				{
+					Display_Info_Timeout=LOCK_KEY_DISPLAY_TIMEOUT;
+					Display_CharacterWrite(DISPLAY_DB1, ' ');
+					Display_CharacterWrite(DISPLAY_DB2, ' ');
+					Display_DotPointWrite(DISPLAY_DB1,FALSE);						
+					Display_DotPointWrite(DISPLAY_DB2,FALSE);
+				}
+			break;				
+		}
 	}	
 }
 /****************************************************************************/
@@ -533,6 +566,8 @@ void Get_Command_Ovens(void)
 			     		if(Receive_Buffer[4]&0x08)
 				    	{
 				    		Ovens_Error[ZONE1]|=OVERHEAT;
+				    		Fan_Stop_Timeout_AB=10;	
+				    		FanSpeed_Control_AB(FAN_MAX);  				    		
 				    	}				     		
 			     		if(Receive_Buffer[5]&0x40)
 				    	{
@@ -551,6 +586,8 @@ void Get_Command_Ovens(void)
 			     		if(Receive_Buffer[4]&0x08)
 				    	{
 				    		Ovens_Error[ZONE2]|=OVERHEAT;
+				    		Fan_Stop_Timeout_AB=10;	
+				    		FanSpeed_Control_AB(FAN_MAX);  					    		
 				    	}				     		
 			     		if(Receive_Buffer[5]&0x40)
 				    	{
@@ -569,6 +606,8 @@ void Get_Command_Ovens(void)
 			     		if(Receive_Buffer[4]&0x08)
 				    	{
 				    		Ovens_Error[ZONE3]|=OVERHEAT;
+				    		Fan_Stop_Timeout_CD=10;	
+				    		FanSpeed_Control_CD(FAN_MAX);  					    		
 				    	}				     		
 			     		if(Receive_Buffer[5]&0x40)
 				    	{
@@ -587,6 +626,8 @@ void Get_Command_Ovens(void)
 			     		if(Receive_Buffer[4]&0x08)
 				    	{
 				    		Ovens_Error[ZONE4]|=OVERHEAT;
+				    		Fan_Stop_Timeout_CD=10;	
+				    		FanSpeed_Control_CD(FAN_MAX);  					    		
 				    	}	
 			     		if(Receive_Buffer[5]&0x40)
 				    	{
@@ -651,52 +692,80 @@ void USER_PROGRAM(void)
     		System=SYSTEM_OFF;	
     		Relay_Zero();
     	}       	        
-    	switch(Oven_Step[ZONE1]|Oven_Step[ZONE2])    		
+    	if(Fan_Stop_Timeout_AB==0)
     	{
-    		case 0:
-    		FanSpeed_Control_AB(FAN_OFF);		
-    		break;
-    		case 1:
-    		case 2:  	    		
-    		FanSpeed_Control_AB(FAN_SILENCE);
-    		break;
-    		case 3:
-    		case 4:  	    		
-    		FanSpeed_Control_AB(FAN_LOW);
-    		break;   
-    		case 5:
-    		case 6:   	    		
-    		case 7: 
-    		FanSpeed_Control_AB(FAN_MID);
-    		break;
-    		case 8:  
-    		default: 	    		
-    		FanSpeed_Control_AB(FAN_MAX);    		
-    		break;    		 		
-    	}
-    	switch(Oven_Step[ZONE3]|Oven_Step[ZONE4])    		
+	    	switch(Oven_Step[ZONE1]|Oven_Step[ZONE2])    		
+	    	{
+	    		case 0:		
+	    		break;
+	    		case 1:
+	    		case 2:  	 
+	    		Fan_Stop_Timeout_AB=3;		
+	    		FanSpeed_Control_AB(FAN_SILENCE);
+	    		break;
+	    		case 3:
+	    		case 4:
+	    		Fan_Stop_Timeout_AB=5;  	    		
+	    		FanSpeed_Control_AB(FAN_LOW);
+	    		break;   
+	    		case 5:
+	    		case 6:   	    		
+	    		case 7:
+	    		Fan_Stop_Timeout_AB=10; 
+	    		FanSpeed_Control_AB(FAN_MID);
+	    		break;    		
+	    		case 8:  
+	    		default: 	    	
+	    		Fan_Stop_Timeout_AB=10;	
+	    		FanSpeed_Control_AB(FAN_MAX);    		
+	    		break;    		 		
+	    	}  
+    	} 
+    	else
     	{
-    		case 0:
-    		FanSpeed_Control_CD(FAN_OFF);		
-    		break;
-    		case 1:
-    		case 2:  	    		
-    		FanSpeed_Control_CD(FAN_SILENCE);
-    		break;
-    		case 3:
-    		case 4:  	    		
-    		FanSpeed_Control_CD(FAN_LOW);
-    		break;   
-    		case 5:
-    		case 6:   	    		
-    		case 7: 
-    		FanSpeed_Control_CD(FAN_MID);
-    		break;    		
-    		case 8:  
-    		default: 	    		
-    		FanSpeed_Control_CD(FAN_MAX);    		
-    		break;    		 		
-    	}    	
+    		Fan_Stop_Timeout_AB--;
+    		if(Fan_Stop_Timeout_AB==0)
+    		{
+    			FanSpeed_Control_AB(FAN_OFF);			
+    		}
+    	}    
+    	if(Fan_Stop_Timeout_CD==0)
+    	{
+	    	switch(Oven_Step[ZONE3]|Oven_Step[ZONE4])    		
+	    	{
+	    		case 0:		
+	    		break;
+	    		case 1:
+	    		case 2:  	 
+	    		Fan_Stop_Timeout_CD=3;		
+	    		FanSpeed_Control_CD(FAN_SILENCE);
+	    		break;
+	    		case 3:
+	    		case 4:
+	    		Fan_Stop_Timeout_CD=5;  	    		
+	    		FanSpeed_Control_CD(FAN_LOW);
+	    		break;   
+	    		case 5:
+	    		case 6:   	    		
+	    		case 7:
+	    		Fan_Stop_Timeout_CD=10; 
+	    		FanSpeed_Control_CD(FAN_MID);
+	    		break;    		
+	    		case 8:  
+	    		default: 	    	
+	    		Fan_Stop_Timeout_CD=10;	
+	    		FanSpeed_Control_CD(FAN_MAX);    		
+	    		break;    		 		
+	    	}  
+    	} 
+    	else
+    	{
+    		Fan_Stop_Timeout_CD--;
+    		if(Fan_Stop_Timeout_CD==0)
+    		{
+    			FanSpeed_Control_CD(FAN_OFF);			
+    		}
+    	}       	
     }
 //------------------------------- 
 	if(SCAN_CYCLEF) // 10ms
@@ -704,6 +773,7 @@ void USER_PROGRAM(void)
 		GET_KEY_BITMAP();
 		Key_Value=0;
 		MultiKey_Fail_Flag=0;
+		Show_Version=0;
 		disableinterrupt();
 		DATA_BUF[2]<<=4;
 		Key_Value|=DATA_BUF[0];
@@ -805,7 +875,11 @@ void USER_PROGRAM(void)
 				j++;	
 			}	
 		}
-		if((j>1) && (Pressed_Time > MULTI_KEY_FAIL_TIME))
+		if(((KEY_S1 | KEY_S6) == Key_Value) && (System==SYSTEM_OFF) && (Pressed_Time > VERSION_SHOW_LONG_PRESS_TIME)) 
+		{
+			Show_Version=1;	
+		}	
+		else if((j>1) && (Pressed_Time > MULTI_KEY_FAIL_TIME))
 		{
 			MultiKey_Fail_Flag=1;
 			BeepXms=KEY_BEEP_MS;
@@ -813,6 +887,7 @@ void USER_PROGRAM(void)
 		}
 		else
 		{
+			Show_Version=0;
 			Show_Time=0;		
 		}						
 		if((Key_Value == KEY_ON_OFF) && (System==SYSTEM_OFF) && (Pressed_Time == ONOFF_KEY_LONG_PRESS_TIME))
