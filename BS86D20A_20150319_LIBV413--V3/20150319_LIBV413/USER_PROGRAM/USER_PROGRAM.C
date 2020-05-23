@@ -19,10 +19,9 @@ typedef enum
 typedef enum 
 {
 	NO_ERROR=0,	
-	NO_LOAD=1,
-	OVERHEAT=2,
-	NO_CONNECTION_NTC=4,
-	NO_CONNECTION_OVEN=8
+	OVERHEAT=1,
+	NO_CONNECTION_NTC=2,
+	NO_CONNECTION_OVEN=4
 }Oven_Error_t;
 
 typedef enum 
@@ -172,7 +171,7 @@ DEFINE_ISR( UART_TXD_RXD, 0x2C )
     }
 }
 /****************************************************************************/
-void USER_PROGRAM_INITIAL()
+void USER_PROGRAM_INITIAL(void)
 {
 	  _pdc=0;
 	  _pbc=0;
@@ -257,8 +256,11 @@ void Timer_Menu_Procces(void)
 			Display_CharacterWrite(DISPLAY_DB1, (SOFTWARE_VERSION/10)+'0');
 			Display_CharacterWrite(DISPLAY_DB2, (SOFTWARE_VERSION%10)+'0');	
 			Display_DotPointWrite(DISPLAY_DB1,TRUE);		
-		}				
-								
+		}
+		if(Show_Time == 40)												
+		{
+		 	Show_Time = 0;		
+		}
 		Display_DotPointWrite(DISPLAY_DB2,FALSE);	
 	}
 	else if((Ovens_Error[ZONE1] & NO_CONNECTION_NTC)
@@ -395,19 +397,9 @@ void Zone_Menu_Procces(Zone_t zone)
 	uint8_t display_char[2];
 	switch(System)
 	{
-		case SYSTEM_OFF:			
-			Display_CharacterWrite(DISPLAY_ZONE(zone), ' ');
-			Display_DotPointWrite(DISPLAY_ZONE(zone),FALSE);
+		case SYSTEM_OFF:
 			Oven_Step[zone]=STEP_0;
-		break;
-		case SYSTEM_LOCK:
-		case SYSTEM_ON:	
-			Oven_Communication_Timeout[zone]++;
-			if(Oven_Communication_Timeout[zone] > OVEN_COMMUNICATION_TIMEOUT)
-			{
-				Oven_Communication_Timeout[zone] = OVEN_COMMUNICATION_TIMEOUT;	
-				Ovens_Error[zone]|=NO_CONNECTION_OVEN;							
-			}		
+			Display_DotPointWrite(DISPLAY_ZONE(zone),FALSE);
 			if(Ovens_Error[zone])
 			{
 				switch(Ovens_Error[zone])
@@ -423,6 +415,51 @@ void Zone_Menu_Procces(Zone_t zone)
 					case OVERHEAT:
 						display_char[0]='H';
 						display_char[1]='H';					
+					break;
+					default:
+						display_char[0]='E';
+						display_char[1]='R';
+					break;	
+				}
+				if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
+				{
+					Display_CharacterWrite(DISPLAY_ZONE(zone), display_char[0]);
+				}
+				else
+				{			
+					Display_CharacterWrite(DISPLAY_ZONE(zone), display_char[1]);
+				}				
+			}
+			else
+			{					
+				Display_CharacterWrite(DISPLAY_ZONE(zone), ' ');				
+			}
+		break;
+		case SYSTEM_LOCK:
+		case SYSTEM_ON:	
+			Oven_Communication_Timeout[zone]++;
+			if(Oven_Communication_Timeout[zone] > OVEN_COMMUNICATION_TIMEOUT)
+			{
+				Oven_Communication_Timeout[zone] = OVEN_COMMUNICATION_TIMEOUT;	
+				Ovens_Error[zone]|=NO_CONNECTION_OVEN;							
+				Oven_Step[zone]=STEP_0;
+			}		
+			else if(Ovens_Error[zone])
+			{	
+				Oven_Step[zone]=STEP_0;
+				switch(Ovens_Error[zone])
+				{
+					case NO_CONNECTION_OVEN:
+						display_char[0]='F';
+						display_char[1]='1';
+					break;
+					case NO_CONNECTION_NTC:
+						display_char[0]='E';
+						display_char[1]='E';
+					break;					
+					case OVERHEAT:
+						display_char[0]='H';
+						display_char[1]='H';																	
 					break;
 					default:
 						display_char[0]='E';
@@ -457,10 +494,10 @@ void Zone_Menu_Procces(Zone_t zone)
 					Display_CharacterWrite(DISPLAY_ZONE(zone), ' ');
 				}
 			}	
-			else if(Oven_Step[zone]>STEP_0)
+			else if(Oven_Step[zone] > STEP_0)
 			{				
-				Oven_Start_Timeout[zone]++;
 				System_Off_Timeout=0;
+				Oven_Start_Timeout[zone]++;				
 				if(Oven_Start_Timeout[zone] > OVEN_START_TIMEOUT)
 				{
 					Oven_Start_Timeout[zone]=OVEN_START_TIMEOUT;
@@ -485,8 +522,7 @@ void Zone_Menu_Procces(Zone_t zone)
 			else
 			{
 				Oven_Start_Timeout[zone]=0;
-				Display_CharacterWrite(DISPLAY_ZONE(zone), '-');
-				Display_DotPointWrite(DISPLAY_ZONE(zone),FALSE);									
+				Display_CharacterWrite(DISPLAY_ZONE(zone), '-');												
 			}						
 		break;				
 		default:
@@ -520,8 +556,12 @@ void Send_Command_Ovens(void)
 	uint8_t uart_buffer[9];
 	uint16_t crc;
 	
-	oven++;
-	oven%=4;
+	
+	if(oven > 3)
+	{
+		oven=0;	
+		return;
+	}	
 	
 	uart_buffer[0]='T';
 	uart_buffer[1]='X';
@@ -539,7 +579,37 @@ void Send_Command_Ovens(void)
 	uart_buffer[7]='\r';	
 	uart_buffer[8]='\n';
 	
-	Uart_Send_Buffer(uart_buffer,9);		
+	Uart_Send_Buffer(uart_buffer,9);
+	
+	oven++;			
+}
+/****************************************************************************/
+void Receive_Packet_Handle(Zone_t zone)
+{
+   	Ovens_Error[zone]=NO_ERROR;
+   	Oven_Communication_Timeout[zone]=0;
+   	if((Receive_Buffer[4]&0xC0)!=0)
+   	{
+   		Oven_Start_Timeout[zone]=0;
+   	}   
+   	if(Receive_Buffer[4]&0x08)
+	{
+		Ovens_Error[zone]|=OVERHEAT;
+		if(zone == ZONE1 || zone == ZONE2)
+		{
+			Fan_Stop_Timeout_AB=10;	
+			FanSpeed_Control_AB(FAN_MAX);  				    		
+		}
+		else
+		{
+			Fan_Stop_Timeout_CD=10;	
+			FanSpeed_Control_CD(FAN_MAX);  	
+		}
+	}				     		
+    if(Receive_Buffer[5]&0x40)
+	{
+		Ovens_Error[zone]|=NO_CONNECTION_NTC;
+	}
 }
 /****************************************************************************/
 void Get_Command_Ovens(void)
@@ -548,91 +618,24 @@ void Get_Command_Ovens(void)
     Receive_Byte=Uart_Get_Buffer(Receive_Buffer);   
     if(Receive_Byte==11)
     {
-    	crc=Calc_CRC16(Receive_Buffer,9);    	
-    	if(	(Receive_Buffer[9]==(uint8_t)(crc>>8)) && (Receive_Buffer[10]==(uint8_t)(crc)))
+    	crc=Calc_CRC16(Receive_Buffer,7);    	
+    	if(	(Receive_Buffer[7]==(uint8_t)(crc>>8)) && (Receive_Buffer[8]==(uint8_t)(crc)))
     	{
 		    if(Receive_Buffer[0]== 'R' && Receive_Buffer[1]== 'X' && Receive_Buffer[2]== 'A' && Receive_Buffer[3]== ':')
 		    {		    	 
-		     	switch(Receive_Buffer[4] & 0xC0)
+		     	switch(Receive_Buffer[4] & 0xC0) 
 		     	{		     	
-		     		case 0x00:
-		     			Ovens_Error[ZONE1]=NO_ERROR;
-		     			Oven_Communication_Timeout[ZONE1]=0;
-			     		if((Receive_Buffer[4]&0xC0)!=0)
-			     		{
-			     			Oven_Start_Timeout[ZONE1]=0;
-			     			Ovens_Error[ZONE1]&=~NO_CONNECTION_OVEN;
-			     		}
-			     		if(Receive_Buffer[4]&0x08)
-				    	{
-				    		Ovens_Error[ZONE1]|=OVERHEAT;
-				    		Fan_Stop_Timeout_AB=10;	
-				    		FanSpeed_Control_AB(FAN_MAX);  				    		
-				    	}				     		
-			     		if(Receive_Buffer[5]&0x40)
-				    	{
-				    		Ovens_Error[ZONE1]|=NO_CONNECTION_NTC;
-				    	}
-		     		break;
-		     		
-		     		case 0x40:
-		     			Ovens_Error[ZONE2]=NO_ERROR;
-		     			Oven_Communication_Timeout[ZONE2]=0;
-			     		if((Receive_Buffer[4]&0xC0)!=0)
-			     		{
-			     			Oven_Start_Timeout[ZONE2]=0;
-			     			Ovens_Error[ZONE2]&=~NO_CONNECTION_OVEN;
-			     		}	
-			     		if(Receive_Buffer[4]&0x08)
-				    	{
-				    		Ovens_Error[ZONE2]|=OVERHEAT;
-				    		Fan_Stop_Timeout_AB=10;	
-				    		FanSpeed_Control_AB(FAN_MAX);  					    		
-				    	}				     		
-			     		if(Receive_Buffer[5]&0x40)
-				    	{
-				    		Ovens_Error[ZONE2]|=NO_CONNECTION_NTC;
-				    	}			     			     		
-		     		break;
-		     		
-		     		case 0x80:
-		     			Ovens_Error[ZONE3]=NO_ERROR;
-		     			Oven_Communication_Timeout[ZONE3]=0;	
-			     		if((Receive_Buffer[4]&0xC0)!=0)
-			     		{
-			     			Oven_Start_Timeout[ZONE3]=0;
-			     			Ovens_Error[ZONE3]&=~NO_CONNECTION_OVEN;
-			     		}	
-			     		if(Receive_Buffer[4]&0x08)
-				    	{
-				    		Ovens_Error[ZONE3]|=OVERHEAT;
-				    		Fan_Stop_Timeout_CD=10;	
-				    		FanSpeed_Control_CD(FAN_MAX);  					    		
-				    	}				     		
-			     		if(Receive_Buffer[5]&0x40)
-				    	{
-				    		Ovens_Error[ZONE3]|=NO_CONNECTION_NTC;
-				    	}			     			     		
-		     		break;
-		     		
+		     		case 0x40: 
+						Receive_Packet_Handle(ZONE1);
+		     		break;		     		
 		     		case 0xC0:
-		     			Ovens_Error[ZONE4]=NO_ERROR;
-		     			Oven_Communication_Timeout[ZONE4]=0;
-			     		if((Receive_Buffer[4]&0xC0)!=0)
-			     		{
-			     			Oven_Start_Timeout[ZONE4]=0;
-			     			Ovens_Error[ZONE4]&=~NO_CONNECTION_OVEN;
-			     		}		   
-			     		if(Receive_Buffer[4]&0x08)
-				    	{
-				    		Ovens_Error[ZONE4]|=OVERHEAT;
-				    		Fan_Stop_Timeout_CD=10;	
-				    		FanSpeed_Control_CD(FAN_MAX);  					    		
-				    	}	
-			     		if(Receive_Buffer[5]&0x40)
-				    	{
-				    		Ovens_Error[ZONE4]|=NO_CONNECTION_NTC;
-				    	}						    			     		  		
+						Receive_Packet_Handle(ZONE2);			     			     		
+		     		break;		     		
+		     		case 0x80:
+						Receive_Packet_Handle(ZONE3);			     			     		
+		     		break;		     		
+		     		case 0x00:
+						Receive_Packet_Handle(ZONE4);						    			     		  		
 		     		break;		     				     				     		
 		     	}		    
 		    }
@@ -696,7 +699,8 @@ void USER_PROGRAM(void)
     	{
 	    	switch(Oven_Step[ZONE1]|Oven_Step[ZONE2])    		
 	    	{
-	    		case 0:		
+	    		case 0:	
+	    		FanSpeed_Control_AB(FAN_OFF);	
 	    		break;
 	    		case 1:
 	    		case 2:  	 
@@ -724,16 +728,13 @@ void USER_PROGRAM(void)
     	else
     	{
     		Fan_Stop_Timeout_AB--;
-    		if(Fan_Stop_Timeout_AB==0)
-    		{
-    			FanSpeed_Control_AB(FAN_OFF);			
-    		}
     	}    
     	if(Fan_Stop_Timeout_CD==0)
     	{
 	    	switch(Oven_Step[ZONE3]|Oven_Step[ZONE4])    		
 	    	{
-	    		case 0:		
+	    		case 0:	
+	    		FanSpeed_Control_CD(FAN_OFF);	
 	    		break;
 	    		case 1:
 	    		case 2:  	 
@@ -761,10 +762,6 @@ void USER_PROGRAM(void)
     	else
     	{
     		Fan_Stop_Timeout_CD--;
-    		if(Fan_Stop_Timeout_CD==0)
-    		{
-    			FanSpeed_Control_CD(FAN_OFF);			
-    		}
     	}       	
     }
 //------------------------------- 

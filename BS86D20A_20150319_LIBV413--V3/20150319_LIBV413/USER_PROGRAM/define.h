@@ -20,8 +20,8 @@
 #define BEEP_ON         _tm0pc1=1
 #define BEEP_OFF        _tm0pc1=0  
 
-#define Relay_Pull()    _pa1=1
-#define Relay_Zero()    _pa1=0
+#define Relay_Pull()    _pa4=1
+#define Relay_Zero()    _pa4=0
 
 #define FAN_AB_RUN()    _pd0=1
 #define FAN_AB_OFF()    _pd0=0
