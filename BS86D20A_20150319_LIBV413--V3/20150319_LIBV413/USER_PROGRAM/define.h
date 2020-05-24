@@ -31,6 +31,8 @@
 
 #define KEY_BEEP_MS   	200
 #define START_BEEP_MS   500
+#define ALARM_BEEP_MS   500
+#define ALARM_BEEP_TIMEOUT  30
 #define MENU_TIMEOUT    50
 #define MENU_SHOW_TIME  10
 #define ONOFF_KEY_LONG_PRESS_TIME 30
@@ -43,6 +45,8 @@
 #define OVEN_START_TIMEOUT   50
 #define OVEN_EXIT_TIMEOUT    600
 #define OVEN_COMMUNICATION_TIMEOUT 250
+#define DEFAULT_TIME_VALUE 10
+#define TIMER_LONG_PRESS_TIME  20
 //---------------------------
 #define POWER_LIMIT  2800
 //---------------------------

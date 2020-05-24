@@ -162,7 +162,7 @@ void Display_IntNumberWrite(Display_t sel, uint8_t value)
 	Display_HexNumberWrite(sel,value%10);
 }
 /****************************************************************************/
-void DisplayDB_IntNumberWrite(unsigned char value)
+void DisplayDB_IntNumberWrite(uint8_t value)
 {
 	Write_Display(DISPLAY_1,display_characters[(value/10)%10]);
 	Write_Display(DISPLAY_2,display_characters[value%10]);

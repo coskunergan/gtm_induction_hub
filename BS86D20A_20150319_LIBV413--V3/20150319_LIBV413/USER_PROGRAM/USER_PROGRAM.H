@@ -27,4 +27,6 @@
 
 #include  "fan_control.h"
 
+#include  "timers.h"
+
 #endif 
