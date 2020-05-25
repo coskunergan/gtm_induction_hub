@@ -15,8 +15,56 @@ static uint8_t txend = 0;
 static uint8_t rxBuffer[RX_BUFFER_SIZE];
 static uint8_t rxstart = 0;
 static uint8_t rxend = 0;
+
+static volatile uint8_t Rx_Timeout_MS=0;
 /****************************************************************************/
 /****************************************************************************/
+/****************************************************************************/
+DEFINE_ISR( UART_TXD_RXD, 0x2C )
+{
+	uint8_t b;
+
+    if(_txif)
+    {       
+    	_txif=0; 	    	
+		if ( tx_pop(&b) == TRUE ) 
+		{
+		   _txr_rxr = b;		   		   
+		} 
+		else 
+		{
+		   /* Buffer is empty. Turn off TXBL */		   
+		   _rxen=1;
+		}				
+    }
+
+    if(_rxif)
+    {           	
+    	_rxif=0;
+    	Rx_Timeout_MS=7; // 7ms ~3.5 bytes to 4800 baudrate
+        rx_push(_txr_rxr);           
+    }
+}
+/****************************************************************************/
+void Uart_Ms_Tick(void)
+{
+	if(Rx_Timeout_MS)
+	{		
+		Rx_Timeout_MS--;
+		if(Rx_Timeout_MS == 0)
+		{
+			Uart_Rx_Done_Event();
+		}	
+	}	
+}
+/****************************************************************************/
+void Uart_Init(void)
+{
+     _ucr1= _1000_0000;
+     _ucr2= _1110_0101;
+     _brg = 206; // 4800 baudrate
+     _uarte=1;	
+}
 /****************************************************************************/
 bool tx_pop(uint8_t *b)
 {				

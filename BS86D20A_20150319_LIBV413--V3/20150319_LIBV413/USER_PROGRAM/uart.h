@@ -14,6 +14,8 @@
 #define TX_BUFFER_SIZE  16
 #define RX_BUFFER_SIZE  16
 
+void Uart_Ms_Tick(void);
+void Uart_Init(void);
 bool tx_pop(uint8_t *b);
 void rx_push(uint8_t b);
 void Uart_Send_Buffer(uint8_t *ptr, uint8_t size);

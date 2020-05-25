@@ -7,7 +7,7 @@
  *  Author: Coskun ERGAN
  */
  
- #define SOFTWARE_VERSION  10
+ #define SOFTWARE_VERSION  11
  #define HARDWARE_VERSION  10
   
 #define ST_CP_595_pin_low   _pc2=0 

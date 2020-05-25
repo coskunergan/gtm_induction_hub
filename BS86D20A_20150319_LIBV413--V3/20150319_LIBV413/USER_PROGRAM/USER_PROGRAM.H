@@ -29,4 +29,6 @@
 
 #include  "timers.h"
 
+void Uart_Rx_Done_Event(void);
+
 #endif 

@@ -78,7 +78,7 @@ uint8_t Show_Time=0;
 uint8_t System_Off_Timeout=0;
 uint8_t Display_Info_Timeout=0;
 uint16_t Boost_Timeout[4]={0};
-uint8_t Rx_Timeout_MS=0;
+
 uint8_t Rx_Done_Flag=0;
 uint8_t MultiKey_Fail_Flag=0;
 uint8_t System_Lock_Flag=0;
@@ -111,14 +111,7 @@ DEFINE_ISR( TIMER_ISR, 0x1C )
 
 	timecounter++;
 	
-	if(Rx_Timeout_MS)
-	{		
-		Rx_Timeout_MS--;
-		if(Rx_Timeout_MS == 0)
-		{
-			Rx_Done_Flag=1;	
-		}	
-	}
+	Uart_Ms_Tick();
 
 	TimeEvent.ms_1=1;
 	if((timecounter % 10)==0)
@@ -155,32 +148,6 @@ DEFINE_ISR( TIMER_ISR, 0x1C )
     Refresh_Display();
 }
 /****************************************************************************/
-DEFINE_ISR( UART_TXD_RXD, 0x2C )
-{
-	uint8_t b;
-
-    if(_txif)
-    {       
-    	_txif=0; 	    	
-		if ( tx_pop(&b) == TRUE ) 
-		{
-		   _txr_rxr = b;		   		   
-		} 
-		else 
-		{
-		   /* Buffer is empty. Turn off TXBL */		   
-		   _rxen=1;
-		}				
-    }
-
-    if(_rxif)
-    {           	
-    	_rxif=0;
-    	Rx_Timeout_MS=7; // 7ms ~3.5 bytes to 4800 baudrate
-        rx_push(_txr_rxr);           
-    }
-}
-/****************************************************************************/
 void USER_PROGRAM_INITIAL(void)
 {	  
 	  _pdc=0;
@@ -209,10 +176,7 @@ void USER_PROGRAM_INITIAL(void)
       _ct0on  = 1;
       _ct0pau = 0;
 
-      _ucr1= _1000_0000;
-      _ucr2= _1110_0101;
-      _brg = 206;
-      _uarte=1;
+	  Uart_Init();
  
  	  FanSpeed_Control_AB(FAN_OFF);
  	  FanSpeed_Control_CD(FAN_OFF);
@@ -231,6 +195,11 @@ void USER_PROGRAM_INITIAL(void)
 		Display_DotPointWrite(DISPLAY_ZONE(ZONE2),TRUE);
 		Display_DotPointWrite(DISPLAY_ZONE(ZONE3),TRUE);
 		Display_DotPointWrite(DISPLAY_ZONE(ZONE4),TRUE);       
+}
+/****************************************************************************/
+void Uart_Rx_Done_Event(void)
+{
+	Rx_Done_Flag=1;		
 }
 /****************************************************************************/
 void Boost_Timer_Procces(void)
