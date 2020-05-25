@@ -11,63 +11,10 @@
 //#define TEST_MODE  
 
 /****************************************************************************/
-typedef enum 
-{
-	SYSTEM_OFF,	
-	SYSTEM_ON,	
-	SYSTEM_LOCK	
-}System_t;
 
-typedef enum 
-{
-	NO_ERROR=0x00,	
-	OVERHEAT=0x01,
-	NO_CONNECTION_NTC=0x02,
-	NO_CONNECTION_OVEN=0x04,
-	IGBT_OVERHEAT=0x08,
-	LOW_VOLTAGE=0x10,
-	HIGH_VOLTAGE=0x20
-}Oven_Error_t;
+extern TimeEvent_t TimeEvent;
+extern UartEvent_t UartEvent;
 
-typedef enum 
-{
-	ZONE1,	
-	ZONE2,	
-	ZONE3,
-	ZONE4,
-	ZONE_NONE	
-}Zone_t;
-
-typedef enum 
-{
-	STEP_0,	
-	STEP_1,	
-	STEP_2,
-	STEP_3,
-	STEP_4,
-	STEP_5,
-	STEP_6,
-	STEP_7,
-	STEP_8,
-	STEP_9,
-	STEP_BOOST
-}OvenStep_t;
-
-volatile union {
-    unsigned char value;
-    struct
-    {
-        unsigned ms_1	:1;
-        unsigned ms_10	:1;
-        unsigned ms_100	:1;
-        unsigned ms_200	:1;
-        unsigned sec_1	:1;
-       	unsigned min_1	:1;
-    };
-}TimeEvent;
-
-volatile uint16_t timecounter=0;
-volatile uint16_t BeepXms=0;
 uint16_t Key_Value=0;
 System_t System=0;
 Zone_t Select_Zone=ZONE_NONE;
@@ -79,7 +26,6 @@ uint8_t System_Off_Timeout=0;
 uint8_t Display_Info_Timeout=0;
 uint16_t Boost_Timeout[4]={0};
 
-uint8_t Rx_Done_Flag=0;
 uint8_t MultiKey_Fail_Flag=0;
 uint8_t System_Lock_Flag=0;
 uint8_t i,j,k;
@@ -105,46 +51,16 @@ const uint8_t Table_Zone[4][11]={
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
-DEFINE_ISR( TIMER_ISR, 0x1C )
+DEFINE_ISR( TIMER_ISR, 0x1C ) // 1mSec
 {
-	_ptma1f=0;
+	_ptma1f=0;	
 
-	timecounter++;
-	
 	Uart_Ms_Tick();
 
-	TimeEvent.ms_1=1;
-	if((timecounter % 10)==0)
-	{
-		TimeEvent.ms_10=1;
-		if((timecounter % 100)==0)
-		{
-			TimeEvent.ms_100=1;
-			if((timecounter % 200)==0)
-			{
-				TimeEvent.ms_200=1;
-				if((timecounter % 1000)==0)
-				{
-					TimeEvent.sec_1=1;
-					if((timecounter % 60000)==0)
-					{
-						TimeEvent.min_1=1;
-						timecounter=0;
-					}
-				}
-			}
-		}
-	}
-    if(BeepXms!=0)
-    {
-    	BeepXms--;
-		BEEP_ON;
-    }
-    else
-    {
-    	BEEP_OFF;
-    }
+	Timers_Ms_Tick();
+	
     Fan_Control_Tick_Ms();
+    
     Refresh_Display();
 }
 /****************************************************************************/
@@ -181,7 +97,7 @@ void USER_PROGRAM_INITIAL(void)
  	  FanSpeed_Control_AB(FAN_OFF);
  	  FanSpeed_Control_CD(FAN_OFF);
  	   
-      BeepXms=500;
+      Buzzer_Beep(500);
       
 		Display_CharacterWrite(DISPLAY_DB1, '8');
 		Display_CharacterWrite(DISPLAY_DB2, '8');
@@ -195,11 +111,6 @@ void USER_PROGRAM_INITIAL(void)
 		Display_DotPointWrite(DISPLAY_ZONE(ZONE2),TRUE);
 		Display_DotPointWrite(DISPLAY_ZONE(ZONE3),TRUE);
 		Display_DotPointWrite(DISPLAY_ZONE(ZONE4),TRUE);       
-}
-/****************************************************************************/
-void Uart_Rx_Done_Event(void)
-{
-	Rx_Done_Flag=1;		
 }
 /****************************************************************************/
 void Boost_Timer_Procces(void)
@@ -754,20 +665,20 @@ void USER_PROGRAM(void)
 		{
 			display_test=1;	
 		}
-		return;		
+		return;	
 	}
-	if(Rx_Done_Flag)
+	if(UartEvent.Rx_Done)
 	{
-		Rx_Done_Flag=0;
+		UartEvent.Rx_Done=RESET;
 		Get_Command_Ovens();
 	}
     if(TimeEvent.ms_10)
     {
-    	TimeEvent.ms_10=0;    	
+    	TimeEvent.ms_10=RESET;    	
     }
     if(TimeEvent.ms_100)
     {
-    	TimeEvent.ms_100=0;
+    	TimeEvent.ms_100=RESET;
     	Display_Info_Timeout++;    	
     	if(Show_Time>MENU_TIMEOUT)
     	{
@@ -794,16 +705,16 @@ void USER_PROGRAM(void)
     }
     if(TimeEvent.ms_200)
     {
-    	TimeEvent.ms_200=0;
+    	TimeEvent.ms_200=RESET;
     	Send_Command_Ovens();
     }
     if(TimeEvent.sec_1)
     {
-    	TimeEvent.sec_1=0;
+    	TimeEvent.sec_1=RESET;
 		if(timer_alarm != 0)
 		{
 			timer_alarm--;
-			BeepXms=ALARM_BEEP_MS;
+			Buzzer_Beep(ALARM_BEEP_MS);
 		}    	
     	Boost_Timer_Procces();
     	Timer_Second_Procces();
@@ -916,7 +827,7 @@ void USER_PROGRAM(void)
 		{			
 			if(Key_Value == KEY_ON_OFF)
 			{
-				BeepXms=KEY_BEEP_MS;
+				Buzzer_Beep(KEY_BEEP_MS);
 				System=SYSTEM_OFF;		
 				Timer_Set(0, ZONE1);					
 				Timer_Set(0, ZONE2);					
@@ -928,11 +839,11 @@ void USER_PROGRAM(void)
 		else if(System==SYSTEM_ON)
 		{			
 			Relay_Pull();
-			BeepXms=KEY_BEEP_MS;									
+			Buzzer_Beep(KEY_BEEP_MS);									
 			switch(Key_Value)
 			{
 				case KEY_ON_OFF:					
-					System=SYSTEM_OFF;	
+					System=SYSTEM_OFF;	 
 					Timer_Set(0, ZONE1);					
 					Timer_Set(0, ZONE2);					
 					Timer_Set(0, ZONE3);					
@@ -1046,7 +957,7 @@ void USER_PROGRAM(void)
 		else if((j>1) && (Pressed_Time > MULTI_KEY_FAIL_TIME))
 		{
 			MultiKey_Fail_Flag=1;
-			BeepXms=KEY_BEEP_MS;
+			Buzzer_Beep(KEY_BEEP_MS);
 			Oven_Step[ZONE1]=Oven_Step[ZONE2]=Oven_Step[ZONE3]=Oven_Step[ZONE4]=STEP_0;
 		}
 		else
@@ -1057,7 +968,7 @@ void USER_PROGRAM(void)
 		if((Key_Value == KEY_ON_OFF) && (System==SYSTEM_OFF) && (Pressed_Time == ONOFF_KEY_LONG_PRESS_TIME))
 		{
 			Relay_Pull();
-			BeepXms=START_BEEP_MS;
+			Buzzer_Beep(START_BEEP_MS);
 			Select_Zone=ZONE_NONE;
 			if(System_Lock_Flag)
 			{
@@ -1070,7 +981,7 @@ void USER_PROGRAM(void)
 		}
 		if((Key_Value == KEY_LOCK) && (System!=SYSTEM_OFF) && (Pressed_Time == LOCK_KEY_LONG_PRESS_TIME))		
 		{
-			BeepXms=KEY_BEEP_MS;
+			Buzzer_Beep(KEY_BEEP_MS);
 			if(System==SYSTEM_LOCK)
 			{
 				System=SYSTEM_ON;
@@ -1093,7 +1004,7 @@ void USER_PROGRAM(void)
 				{
 					if(Timer_Set_Value>=10)
 					{
-						BeepXms=KEY_BEEP_MS;
+						Buzzer_Beep(KEY_BEEP_MS);
 						Timer_Set_Value-=10;	
 					}
 					else 
@@ -1105,7 +1016,7 @@ void USER_PROGRAM(void)
 				{
 					if(Timer_Set_Value<=89)
 					{
-						BeepXms=KEY_BEEP_MS;
+						Buzzer_Beep(KEY_BEEP_MS);
 						Timer_Set_Value+=10;	
 					}
 					else

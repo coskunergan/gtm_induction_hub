@@ -14,6 +14,16 @@
 #define TX_BUFFER_SIZE  16
 #define RX_BUFFER_SIZE  16
 
+typedef union
+{
+    unsigned char Value;
+    struct
+    {
+        unsigned Rx_Done: 1;
+        unsigned Tx_Done: 1;
+    };
+}UartEvent_t;
+
 void Uart_Ms_Tick(void);
 void Uart_Init(void);
 bool tx_pop(uint8_t *b);

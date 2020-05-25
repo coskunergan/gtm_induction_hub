@@ -8,6 +8,8 @@
 
 #include "uart.h"
 
+UartEvent_t UartEvent;
+
 static uint8_t txBuffer[TX_BUFFER_SIZE];
 static uint8_t txstart = 0;
 static uint8_t txend = 0;
@@ -53,15 +55,15 @@ void Uart_Ms_Tick(void)
 		Rx_Timeout_MS--;
 		if(Rx_Timeout_MS == 0)
 		{
-			Uart_Rx_Done_Event();
+			UartEvent.Rx_Done=SET;
 		}	
 	}	
 }
 /****************************************************************************/
 void Uart_Init(void)
 {
-     _ucr1= _1000_0000;
-     _ucr2= _1110_0101;
+     _ucr1= 0x80;
+     _ucr2= 0xE5;
      _brg = 206; // 4800 baudrate
      _uarte=1;	
 }
@@ -70,6 +72,7 @@ bool tx_pop(uint8_t *b)
 {				
   	if ( txend - txstart == 0 ) 
   	{
+  		UartEvent.Tx_Done=SET;
     	return FALSE;
   	}
   
