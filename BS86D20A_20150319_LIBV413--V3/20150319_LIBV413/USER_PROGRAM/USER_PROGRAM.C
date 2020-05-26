@@ -8,273 +8,190 @@
  
 #include  "USER_PROGRAM.H"  
 
-#define TEST_MODE  
+//#define TEST_MODE  
 
 /****************************************************************************/
 
 uint16_t Key_Value=0;
-System_t System=0;
-Zone_t Select_Zone=ZONE_NONE;
-uint8_t Pressed_Time=0;
-OvenStep_t Oven_Step[4]={STEP_0};
 uint8_t Slider_Value=0;
-uint8_t Show_Time=0;
-uint8_t System_Off_Timeout=0;
-uint8_t Display_Info_Timeout=0;
-uint16_t Boost_Timeout[4]={0};
-
-uint8_t MultiKey_Fail_Flag=0;
-uint8_t System_Lock_Flag=0;
-uint8_t i,j,k;
-uint8_t Receive_Buffer[16];
-uint8_t Receive_Byte;
+System_t System=SYSTEM_OFF;
+Zone_t Select_Zone=ZONE_NONE;
+OvenStep_t Oven_Step[4]={STEP_0};
+Global_Flag_t Flag;
+Oven_Error_t Ovens_Error[4]={0};
 uint16_t Oven_Start_Timeout[4]={0};
 uint8_t Oven_Communication_Timeout[4]={0};
-Oven_Error_t Ovens_Error[4]={0};
-uint8_t Show_Version=0;
-uint8_t Fan_Stop_Timeout_AB=0;
-uint8_t Fan_Stop_Timeout_CD=0;
-uint8_t display_test=0;
-uint8_t Timer_SetMode_On=0;
-uint8_t Timer_SetDisplay_On=0;
+FlagStatus_t Zone_NoPan_Flag[4]={0};
+uint8_t Display_Show_Char[6][2];
+FlagStatus_t Display_Show_Point[6][2];
+uint8_t Version_Show=0;
+uint8_t i,j;
 uint8_t Timer_Set_Value=0;
-uint8_t timer_alarm=0;
+uint8_t Alarm_Repeat_Counter=0;
 const uint8_t Table_Zone[4][11]={
 						{POWER_TABLE_ZONE1},
 						{POWER_TABLE_ZONE2},
 						{POWER_TABLE_ZONE3},
 						{POWER_TABLE_ZONE4},
-						};						
+						};		
+uint8_t Receive_Buffer[16];
+uint8_t Receive_Byte;										
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
-DEFINE_ISR( TIMER_ISR, 0x1C ) // 1mSec
+void System_Shutdown(void)
 {
-	_ptma1f=0;	
-
-	Uart_Ms_Tick();
-
-	Timers_Ms_Tick();
-	
-    Fan_Control_Tick_Ms();
-    
-    Buzzer_Ms_Tick();
-    
-    Refresh_Display(); // ~ 140 uSec
-}
-/****************************************************************************/
-void USER_PROGRAM_INITIAL(void)
-{	  
-	  _pdc=0;
-	  _pbc=0;
-	  _pac=0x08;
-	  _pcc=0;
-	  _pc =0;
-	  _pb2=1;
-
-	  _ptm1c0 = 0x38;
-	  _ptm1c1 = 0xC1;
-	  _ptm1al = 250;
-	  _ptm1ah=  0;
-      _ptma1e = 1;
-      _ptmp1e = 0;
-      _ptma1f = 0;
-      _pt1on  = 1;
-      _pt1pau = 0;
-
-      _ctm0c0 = 0x8F;
-      _ctm0c1 = 0xA8;
-      _ctm0al = 448%256;
-      _ctm0ah = 448/256;
-      _ctma0e = 0;
-      _ctmp0e = 0;
-      _ct0on  = 1;
-      _ct0pau = 0;
-
-	  Uart_Init();
- 
- 	  FanSpeed_Control_AB(FAN_OFF);
- 	  FanSpeed_Control_CD(FAN_OFF);
- 	   
-      Buzzer_Beep(500);
-      
-		Display_CharacterWrite(DISPLAY_DB1, '8');
-		Display_CharacterWrite(DISPLAY_DB2, '8');
-		Display_DotPointWrite(DISPLAY_DB1,TRUE);						
-		Display_DotPointWrite(DISPLAY_DB2,TRUE); 	
-		Display_CharacterWrite(DISPLAY_ZONE(ZONE1), '8');   
-		Display_CharacterWrite(DISPLAY_ZONE(ZONE2), '8');   
-		Display_CharacterWrite(DISPLAY_ZONE(ZONE3), '8');   
-		Display_CharacterWrite(DISPLAY_ZONE(ZONE4), '8'); 
-		Display_DotPointWrite(DISPLAY_ZONE(ZONE1),TRUE);
-		Display_DotPointWrite(DISPLAY_ZONE(ZONE2),TRUE);
-		Display_DotPointWrite(DISPLAY_ZONE(ZONE3),TRUE);
-		Display_DotPointWrite(DISPLAY_ZONE(ZONE4),TRUE);       
-}
-/****************************************************************************/
-void Boost_Timer_Procces(void)
-{
-	uint8_t i;
-	for(i=0;i<4;i++)
-	{
-	    if(Boost_Timeout[i] != 0)
-	   	{    		
-	    	Boost_Timeout[i]--;
-	    	if(Boost_Timeout[i]==0)
-	    	{
-	    		if(Oven_Step[i]==STEP_BOOST)
-	    		{
-	    			Oven_Step[i]=STEP_9;	
-	    		}		
-	    	}
-	   	}
-	} 	   	   		
-}
-/****************************************************************************/
-void Timer_Alarm_Done(uint8_t zone)
-{
-	if(zone<4)
-	{
-		Oven_Step[zone] = STEP_0;
-		Display_DotPointWrite(DISPLAY_ZONE(zone),FALSE);
-	}
-	timer_alarm=ALARM_BEEP_TIMEOUT;	
+	Buzzer_Beep(KEY_BEEP_MS);
+	System=SYSTEM_OFF;		
+	Flag.Select_Timer_Display=RESET;
+	Select_Zone=ZONE_NONE;
+	Stop_Timer(ZONE1_ALARM_TIMER);
+	Stop_Timer(ZONE2_ALARM_TIMER);
+	Stop_Timer(ZONE3_ALARM_TIMER);
+	Stop_Timer(ZONE4_ALARM_TIMER);
+	Stop_Timer(FREE_ALARM_TIMER);			
 }
 /****************************************************************************/
 void Timer_Menu_Procces(void)
 {
-	uint8_t zone=ZONE_NONE,delay;
-	
-	delay=Get_Elapsed_Time(&zone);
-		
-	Display_DotPointWrite(DISPLAY_DB1,FALSE);						
-	
-	if(Show_Version == 1)
+	uint16_t temp,delay;
+	uint8_t i,zone;	
+
+	if(Flag.Select_Timer_Display==SET)
 	{
-		Display_DotPointWrite(DISPLAY_DB2,FALSE);	
-		if((Show_Time % 40) < 10)
+		if(Timer_Set_Value)
 		{
-			Display_CharacterWrite(DISPLAY_DB1, 'H');
-			Display_CharacterWrite(DISPLAY_DB2, 'R');	
-		}	
-		else if(((Show_Time % 40) >= 10) && ((Show_Time % 40) < 20))
-		{
-			Display_CharacterWrite(DISPLAY_DB1, (HARDWARE_VERSION/10)+'0');
-			Display_CharacterWrite(DISPLAY_DB2, (HARDWARE_VERSION%10)+'0');	
-			Display_DotPointWrite(DISPLAY_DB1,TRUE);		
-		}	
-		else if(((Show_Time % 40) >= 20) && ((Show_Time % 40) < 30))
-		{
-			Display_CharacterWrite(DISPLAY_DB1, 'S');
-			Display_CharacterWrite(DISPLAY_DB2, 'R');	
-		}	
-		else if((Show_Time % 40) >= 30)
-		{
-			Display_CharacterWrite(DISPLAY_DB1, (SOFTWARE_VERSION/10)+'0');
-			Display_CharacterWrite(DISPLAY_DB2, (SOFTWARE_VERSION%10)+'0');	
-			Display_DotPointWrite(DISPLAY_DB1,TRUE);		
+			Start_Timer(ZONE1_ALARM_TIMER+Select_Zone, _SEC((uint16_t)(Timer_Set_Value)*60));			
 		}
-		if(Show_Time == 40)												
-		{
-		 	Show_Time = 0;		
+		else
+		{		
+			Stop_Timer(ZONE1_ALARM_TIMER+Select_Zone);							
 		}
-		Display_DotPointWrite(DISPLAY_DB2,FALSE);	
+		Display_Show_Char[4][0]=((Timer_Set_Value/10)%10)+'0';		
+		Display_Show_Char[4][1]=' ';
+		Display_Show_Char[5][0]= (Timer_Set_Value%10)+'0';
+		Display_Show_Char[5][1]=' ';		
 	}
-	else if((Ovens_Error[ZONE1] & NO_CONNECTION_NTC)
+	else
+	{
+		delay=0xFFFF;
+		zone=0xFF;
+		for(i=0;i<5;i++)// find to small elapsed time.
+		{	
+			if(Is_Timer_Active(ZONE1_ALARM_TIMER+i)==SET)
+			{
+				temp=Get_Timer_Elapsed(ZONE1_ALARM_TIMER+i);
+				if(4>i)
+				{
+					Display_Show_Point[i][0]=Display_Show_Point[i][1]=SET;
+				}
+				else
+				{
+					Start_Timer(SYSTEM_OFF_TIMER,SYSTEM_OFF_TIMEOUT); // shift for alarm.
+					Display_Show_Point[5][0]=Display_Show_Point[5][1]=SET;
+				}		
+				if(temp < delay)
+				{
+					delay=temp;
+					zone = i;
+				}						
+			}
+			else
+			{
+				if(4>i)
+				{
+					Display_Show_Point[i][0]=Display_Show_Point[i][1]=RESET;
+				}
+				else
+				{
+					Display_Show_Point[5][0]=Display_Show_Point[5][1]=RESET;
+				}
+			}					
+		}
+		if(zone != 0xFF)
+		{
+			switch(zone)
+			{
+				case ZONE1:
+					Display_Show_Point[ZONE1][1]=RESET;		
+				break;	
+				case ZONE2:
+					Display_Show_Point[ZONE2][1]=RESET;				
+				break;
+				case ZONE3:
+					Display_Show_Point[ZONE3][1]=RESET;				
+				break;
+				case ZONE4:
+					Display_Show_Point[ZONE4][1]=RESET;				
+				break;
+				default:
+					Display_Show_Point[5][1]=RESET;			
+				break;								
+			}
+			if(Alarm_Repeat_Counter==0)
+			{
+				delay+=600;
+				Display_Show_Char[4][0]=Display_Show_Char[4][1]=((delay/6000)%10)+'0';		
+				Display_Show_Char[5][0]=Display_Show_Char[5][1]=((delay/600)%10) +'0';
+			}
+			else
+			{
+				Display_Show_Char[4][0]='0';
+				Display_Show_Char[5][0]='0';
+				Display_Show_Char[4][1]=' ';
+				Display_Show_Char[5][1]=' ';				
+			}					
+		}
+		else if(Version_Show == 0)
+		{
+			if(Alarm_Repeat_Counter==0)
+			{
+				Display_Show_Char[4][0]=Display_Show_Char[4][1]=' ';
+				Display_Show_Char[5][0]=Display_Show_Char[5][1]=' ';
+				Display_Show_Point[4][0]=Display_Show_Point[4][1]=RESET;
+				Display_Show_Point[5][0]=Display_Show_Point[5][1]=RESET;				
+			}
+			else
+			{
+				Display_Show_Char[4][0]='0';
+				Display_Show_Char[5][0]='0';
+				Display_Show_Char[4][1]=' ';
+				Display_Show_Char[5][1]=' ';				
+			}
+		}
+	}							
+	
+    if((Ovens_Error[ZONE1] & NO_CONNECTION_NTC)
 	|| (Ovens_Error[ZONE2] & NO_CONNECTION_NTC)
 	|| (Ovens_Error[ZONE3] & NO_CONNECTION_NTC)
 	|| (Ovens_Error[ZONE4] & NO_CONNECTION_NTC))
 	{
-		Display_DotPointWrite(DISPLAY_DB2,FALSE);	
-		Display_CharacterWrite(DISPLAY_DB1, 'F');
-		Display_CharacterWrite(DISPLAY_DB2, '3');					
+		Display_Show_Char[4][0]=Display_Show_Char[4][1]='F';
+		Display_Show_Char[5][0]=Display_Show_Char[5][1]='3';
+		Display_Show_Point[4][0]=Display_Show_Point[4][1]=RESET;
+		Display_Show_Point[5][0]=Display_Show_Point[5][1]=RESET;					
 	}
-	else if(MultiKey_Fail_Flag)
+	else if((Key_Value) && (System == SYSTEM_LOCK))
 	{
-		Display_DotPointWrite(DISPLAY_DB2,FALSE);	
-		if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
-		{
-			Display_CharacterWrite(DISPLAY_DB1, 'E');
-			Display_CharacterWrite(DISPLAY_DB2, 'R');		
-		}	
-		else
-		{
-			Display_CharacterWrite(DISPLAY_DB1, '0');
-			Display_CharacterWrite(DISPLAY_DB2, '3');			
-		}				
-	}
-	else if((delay != 0) || (Timer_SetDisplay_On == 1) || (timer_alarm != 0))
+		Start_Timer(KEY_LOCK_DISPLAY_TIMER,KEY_LOCK_DISPLAY_TIMEOUT); 			
+		Display_Show_Char[4][0]=Display_Show_Char[4][1]='L';
+		Display_Show_Char[5][0]=Display_Show_Char[5][1]='o';
+		Display_Show_Point[4][0]=Display_Show_Point[4][1]=RESET;
+		Display_Show_Point[5][0]=Display_Show_Point[5][1]=RESET;
+	}	
+	if(Flag.Display_Flip==RESET)
 	{
-		if((Timer_SetDisplay_On == 1) || (timer_alarm != 0))
-		{
-			if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
-			{
-				if(Timer_SetDisplay_On == 1)
-				{
-					DisplayDB_IntNumberWrite(Timer_Set_Value);				
-				}
-				else
-				{
-					DisplayDB_IntNumberWrite(delay);					
-				}
-			}	
-			else
-			{
-				Display_CharacterWrite(DISPLAY_DB1, ' ');
-				Display_CharacterWrite(DISPLAY_DB2, ' ');						
-			}	
-		}
-		else
-		{
-			DisplayDB_IntNumberWrite(delay);
-			if(zone<4)		
-			{			
-				if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
-				{
-					Display_DotPointWrite(DISPLAY_ZONE(zone),FALSE);
-				}	
-				else
-				{
-					Display_DotPointWrite(DISPLAY_ZONE(zone),TRUE);			
-				}	
-			}
-			else
-			{
-				if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
-				{
-					Display_DotPointWrite(DISPLAY_DB2,FALSE);
-				}	
-				else
-				{
-					Display_DotPointWrite(DISPLAY_DB2,TRUE);		
-				}		
-			}						
-		}	
+		Display_CharacterWrite(DISPLAY_DB1, Display_Show_Char[4][0]);
+		Display_DotPointWrite(DISPLAY_DB1,Display_Show_Point[4][0]);
+		Display_CharacterWrite(DISPLAY_DB2, Display_Show_Char[5][0]);
+		Display_DotPointWrite(DISPLAY_DB2,Display_Show_Point[5][0]);
 	}
 	else
 	{
-		Display_DotPointWrite(DISPLAY_DB2,FALSE);	
-		switch(System)
-		{
-			case SYSTEM_OFF:			
-			case SYSTEM_ON:
-				Display_CharacterWrite(DISPLAY_DB1, ' ');
-				Display_CharacterWrite(DISPLAY_DB2, ' ');					
-			break;
-			case SYSTEM_LOCK:				
-				if(Display_Info_Timeout < LOCK_KEY_DISPLAY_TIMEOUT)
-				{
-					Display_CharacterWrite(DISPLAY_DB1, 'L');
-					Display_CharacterWrite(DISPLAY_DB2, 'o');			
-				}			
-				else
-				{
-					Display_Info_Timeout=LOCK_KEY_DISPLAY_TIMEOUT;
-					Display_CharacterWrite(DISPLAY_DB1, ' ');
-					Display_CharacterWrite(DISPLAY_DB2, ' ');
-				}
-			break;				
-		}
+		Display_CharacterWrite(DISPLAY_DB1, Display_Show_Char[4][1]);
+		Display_DotPointWrite(DISPLAY_DB1,Display_Show_Point[4][1]);
+		Display_CharacterWrite(DISPLAY_DB2, Display_Show_Char[5][1]);
+		Display_DotPointWrite(DISPLAY_DB2,Display_Show_Point[5][1]);
 	}	
 }
 /****************************************************************************/
@@ -351,200 +268,97 @@ void Power_Limit_Procces(void)
 }
 /****************************************************************************/
 void Zone_Menu_Procces(Zone_t zone)
-{		
-	uint8_t display_char[2];
-	switch(System)
-	{
-		case SYSTEM_OFF:
-			Oven_Step[zone]=STEP_0;
-			Display_DotPointWrite(DISPLAY_ZONE(zone),FALSE);
-			if(Ovens_Error[zone])
+{			
+	if(Ovens_Error[zone])
+	{			
+		Oven_Step[zone]=STEP_0;	
+		switch(Ovens_Error[zone])
+		{
+			case NO_CONNECTION_OVEN:
+				Display_Show_Char[zone][0]='F';
+				Display_Show_Char[zone][1]='1';
+			break;
+			case NO_CONNECTION_NTC:
+				Display_Show_Char[zone][0]='E';
+				Display_Show_Char[zone][1]='E';
+			break;					
+			case OVERHEAT:
+				Display_Show_Char[zone][0]='H';
+				Display_Show_Char[zone][1]='H';				
+			break;
+			default:
+				Display_Show_Char[zone][0]='E';
+				Display_Show_Char[zone][1]='R';
+			break;	
+		}
+		Display_Show_Point[zone][0]=Display_Show_Point[zone][1]=RESET;
+	}
+	else if(System == SYSTEM_ON || System == SYSTEM_LOCK)
+	{															
+		if(Zone_NoPan_Flag[zone]==SET)		
+		{		
+			Display_Show_Char[zone][0]='U';
+			Display_Show_Char[zone][1]='_';	
+		}
+		else if(Select_Zone == zone)
+		{			
+			if(Flag.Select_Timer_Display==RESET)
 			{
-				Timer_Set(0, zone);
-				Timer_Set(0, ZONE_NONE);  				
-				switch(Ovens_Error[zone])
-				{
-					case NO_CONNECTION_OVEN:
-						display_char[0]='F';
-						display_char[1]='1';
-					break;
-					case NO_CONNECTION_NTC:
-						display_char[0]='E';
-						display_char[1]='E';
-					break;					
-					case OVERHEAT:
-						display_char[0]='H';
-						display_char[1]='H';					
-					break;
-					default:
-						display_char[0]='E';
-						display_char[1]='R';
-					break;	
-				}
-				if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
-				{
-					Display_CharacterWrite(DISPLAY_ZONE(zone), display_char[0]);
-				}
-				else
-				{			
-					Display_CharacterWrite(DISPLAY_ZONE(zone), display_char[1]);
-				}				
-			}
-			else
-			{					
-				Display_CharacterWrite(DISPLAY_ZONE(zone), ' ');				
-			}
-		break;
-		case SYSTEM_LOCK:
-		case SYSTEM_ON:			
-			//-----------------------
-			if(Timer_SetMode_On==1)
-			{
-				if(Select_Zone==ZONE_NONE)
-				{
-					Timer_SetDisplay_On=1;
-					Timer_Set_Value=DEFAULT_TIME_VALUE;	
-				}
-				else if(Oven_Step[Select_Zone] > STEP_0)
-				{
-					Timer_SetDisplay_On=1;
-					Timer_Set_Value=DEFAULT_TIME_VALUE;	
-				}							
-			}
-			if(Timer_SetDisplay_On == 1)
-			{				
-				if(Select_Zone==ZONE_NONE)
-				{
-					Timer_Set((uint16_t)Timer_Set_Value, Select_Zone);
-					if(Timer_Set_Value)
-					{
-						Display_DotPointWrite(DISPLAY_DB2,TRUE);
-					}
-					else
-					{
-						Display_DotPointWrite(DISPLAY_DB2,FALSE);	
-					}
-				}
-				else if(Oven_Step[Select_Zone] > STEP_0)
-				{
-					Timer_Set((uint16_t)Timer_Set_Value, Select_Zone);
-					if(Timer_Set_Value)
-					{
-						Display_DotPointWrite(DISPLAY_ZONE(Select_Zone),TRUE);	
-					}
-					else
-					{
-						Display_DotPointWrite(DISPLAY_ZONE(Select_Zone),FALSE);		
-					}
-				}
-			}									
-			//-----------------------
-			#ifndef TEST_MODE
-			Oven_Communication_Timeout[zone]++;
-			#endif
-			if(Oven_Communication_Timeout[zone] > OVEN_COMMUNICATION_TIMEOUT)
-			{
-				Oven_Communication_Timeout[zone] = OVEN_COMMUNICATION_TIMEOUT;	
-				Ovens_Error[zone]|=NO_CONNECTION_OVEN;							
-				Oven_Step[zone]=STEP_0;
-			}		
-			if(Ovens_Error[zone])
-			{	
-				Timer_Set(0, zone);
-				Timer_Set(0, ZONE_NONE);  
-				Display_DotPointWrite(DISPLAY_ZONE(zone),FALSE);				
-				Oven_Step[zone]=STEP_0;
-				switch(Ovens_Error[zone])
-				{
-					case NO_CONNECTION_OVEN:
-						display_char[0]='F';
-						display_char[1]='1';
-					break;
-					case NO_CONNECTION_NTC:
-						display_char[0]='E';
-						display_char[1]='E';
-					break;					
-					case OVERHEAT:
-						display_char[0]='H';
-						display_char[1]='H';																	
-					break;
-					default:
-						display_char[0]='E';
-						display_char[1]='R';
-					break;	
-				}
-				if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
-				{
-					Display_CharacterWrite(DISPLAY_ZONE(zone), display_char[0]);
-				}
-				else
-				{			
-					Display_CharacterWrite(DISPLAY_ZONE(zone), display_char[1]);
-				}
-			}
-			else if(Select_Zone == zone)
-			{			
 				Oven_Step[zone]=Slider_Value;
-				if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
-				{
-					if(Oven_Step[zone] == STEP_BOOST)
-					{
-						Display_CharacterWrite(DISPLAY_ZONE(zone), 'P');
-					}
-					else
-					{
-						Display_IntNumberWrite(DISPLAY_ZONE(zone), Oven_Step[zone]);
-					}
-				}
-				else
-				{
-					Display_CharacterWrite(DISPLAY_ZONE(zone), ' ');
-				}
-			}	
-			else if(Oven_Step[zone] > STEP_0)
-			{							
-				#ifndef TEST_MODE
-				Oven_Start_Timeout[zone]++;				
-				#endif
-				if(Oven_Start_Timeout[zone] > OVEN_START_TIMEOUT)
-				{
-					Timer_Set(0, zone);
-					Display_DotPointWrite(DISPLAY_ZONE(zone),FALSE);						
-					if(Oven_Start_Timeout[zone] > OVEN_EXIT_TIMEOUT)
-					{
-						Oven_Start_Timeout[zone]=0;	
-						Oven_Step[zone]=STEP_0;
-					}
-					if((Show_Time % MENU_SHOW_TIME)<(MENU_SHOW_TIME/2))
-					{
-						Display_CharacterWrite(DISPLAY_ZONE(zone), 'U');
-					}
-					else
-					{			
-						Display_CharacterWrite(DISPLAY_ZONE(zone), '_');
-					}
-				}
-				else if(Oven_Step[zone] == STEP_BOOST)
-				{					
-					Display_CharacterWrite(DISPLAY_ZONE(zone), 'P');
-				}				
-				else
-				{
-					Display_IntNumberWrite(DISPLAY_ZONE(zone), Oven_Step[zone]);
-				}
+			}
+			if(Oven_Step[zone] == STEP_B)
+			{
+				Display_Show_Char[zone][0]='P';
 			}
 			else
 			{
-				Oven_Start_Timeout[zone]=0;
-				Display_CharacterWrite(DISPLAY_ZONE(zone), '-');												
-			}						
-		break;				
-		default:
-		break;
+				Display_Show_Char[zone][0]=Oven_Step[zone] + '0';
+			}
+			Display_Show_Char[zone][1]=' ';					
+		}	
+		else if(Oven_Step[zone] > STEP_0)
+		{				
+			Start_Timer(SYSTEM_OFF_TIMER,SYSTEM_OFF_TIMEOUT);
+			if(Oven_Step[zone]==STEP_B)
+			{
+				Display_Show_Char[zone][0]=Display_Show_Char[zone][1]='P';	
+			}
+			else
+			{
+				Display_Show_Char[zone][0]=Display_Show_Char[zone][1]=Oven_Step[zone] + '0';
+			}
+			if(Is_Timer_Active(ZONE1_PAN_TIMER + zone)==RESET)
+			{
+				Start_Timer(ZONE1_PAN_TIMER + zone, PAN_TIMEOUT); 
+			}
+		}
+		else
+		{
+			Display_Show_Char[zone][0]=Display_Show_Char[zone][1]='-';												
+		}						
 	}	
+	else //if(System == SYSTEM_OFF)
+	{
+		Oven_Step[zone] = STEP_0;
+		Display_Show_Char[zone][0]=' ';
+		Display_Show_Char[zone][1]=' ';
+		Display_Show_Point[zone][0]=Display_Show_Point[zone][1]=RESET;
+		Stop_Timer(ZONE1_PAN_TIMER + zone);
+		Zone_NoPan_Flag[zone]=RESET;
+	}	
+	if(Flag.Display_Flip==RESET)
+	{
+		Display_CharacterWrite(DISPLAY_ZONE(zone), Display_Show_Char[zone][0]);
+		Display_DotPointWrite(DISPLAY_ZONE(zone),Display_Show_Point[zone][0]);
+	}
+	else
+	{
+		Display_CharacterWrite(DISPLAY_ZONE(zone), Display_Show_Char[zone][1]);
+		Display_DotPointWrite(DISPLAY_ZONE(zone),Display_Show_Point[zone][1]);
+	}		
 }
 /****************************************************************************/
-void Send_Command_Ovens(void)
+void Send_Command_Uart(void)
 {
 	static uint8_t oven=0;
 	uint8_t uart_buffer[9];
@@ -579,157 +393,31 @@ void Send_Command_Ovens(void)
 /****************************************************************************/
 void Receive_Packet_Handle(Zone_t zone)
 {
-   	Ovens_Error[zone]=NO_ERROR;
-   	Oven_Communication_Timeout[zone]=0;
+   	Ovens_Error[zone]=NO_ERROR;      	
+   	Start_Timer(ZONE1_COMMUNICATIN_TIMER + zone,ZONE_COMMUNICATIN_TIMEOUT);   	   	
    	if(Receive_Buffer[4]&0x3F)
    	{
-   		Oven_Start_Timeout[zone]=0;
+   		Zone_NoPan_Flag[zone]=RESET;
+		Start_Timer(ZONE1_PAN_TIMER + zone, PAN_TIMEOUT); 
    	}   
    	if(Receive_Buffer[4]&0x08)
 	{
 		Ovens_Error[zone]|=OVERHEAT;
 		if(zone == ZONE1 || zone == ZONE2)
 		{
-			Fan_Stop_Timeout_AB=10;	
+	    	Start_Timer(FAN_AB_STOP_TIMER, _SEC(10)); 
 			FanSpeed_Control_AB(FAN_MAX);  				    		
 		}
 		else
 		{
-			Fan_Stop_Timeout_CD=10;	
+	    	Start_Timer(FAN_CD_STOP_TIMER, _SEC(10)); 
 			FanSpeed_Control_CD(FAN_MAX);  	
 		}
 	}				     		
     if(Receive_Buffer[5]&0x40)
 	{
-		Ovens_Error[zone]|=NO_CONNECTION_NTC;
+		Ovens_Error[zone]|=NO_CONNECTION_NTC; 
 	}
-}
-/****************************************************************************/
-void Procces_100mSec(void)
-{
-    	Display_Info_Timeout++;    	
-    	if(Show_Time>MENU_TIMEOUT)
-    	{
-    		Show_Time=0;
-    		Timer_SetDisplay_On=0;
-    		Select_Zone=ZONE_NONE;
-    	}    	 
-    	if(Key_Value)
-    	{
-    		Pressed_Time++;
-    	}
-    	else
-    	{
-    		Pressed_Time=0;
-    	}    	
-		Timer_Menu_Procces();
-		Zone_Menu_Procces(ZONE1);
-		Zone_Menu_Procces(ZONE2);
-		Zone_Menu_Procces(ZONE3);
-		Zone_Menu_Procces(ZONE4);   		 	
-		Power_Limit_Procces();
-		Timer_SetMode_On=0;
-		Show_Time++;
-}
-/****************************************************************************/
-void Procces_200mSec(void)
-{
-	Send_Command_Ovens();
-}
-/****************************************************************************/
-void Procces_1Sec(void)
-{
-	if(timer_alarm != 0)
-	{
-		timer_alarm--;
-		Buzzer_Beep(ALARM_BEEP_MS);
-	}    	
-    Boost_Timer_Procces();
-    Timer_Second_Procces();
-    #ifndef TEST_MODE
-    System_Off_Timeout++;
-    #endif
-    if(System_Off_Timeout>SYSTEM_OFF_TIMEOUT)
-    {
-    	System_Off_Timeout=0;
-    	if(System==SYSTEM_ON || System== SYSTEM_LOCK)
-    	{
-    		System=SYSTEM_OFF;						
-			Timer_Set(0, ZONE_NONE);    				
-    	}
-    	else
-    	{    	    		
-    			Relay_Zero();
-    	}
-    }       	        
-    if(Fan_Stop_Timeout_AB==0)
-    {
-	    switch(Oven_Step[ZONE1]|Oven_Step[ZONE2])    		
-	    {
-	    	case 0:	
-	    	FanSpeed_Control_AB(FAN_OFF);	
-	    	break;
-	    	case 1:
-	    	case 2:  	 
-	    	Fan_Stop_Timeout_AB=3;		
-	    	FanSpeed_Control_AB(FAN_SILENCE);
-	    	break;
-	    	case 3:
-	    	case 4:
-	    	Fan_Stop_Timeout_AB=5;  	    		
-	    	FanSpeed_Control_AB(FAN_LOW);
-	    	break;   
-	    	case 5:
-	    	case 6:   	    		
-	    	case 7:
-	    	Fan_Stop_Timeout_AB=10; 
-	    	FanSpeed_Control_AB(FAN_MID);
-	    	break;    		
-	    	case 8:  
-	    	default: 	    	
-	    	Fan_Stop_Timeout_AB=10;	
-	    	FanSpeed_Control_AB(FAN_MAX);    		
-	    	break;    		 		
-	   	}  
-    } 
-   	else
-    {
-    	Fan_Stop_Timeout_AB--;
-    }    
-    if(Fan_Stop_Timeout_CD==0)
-    {
-	    	switch(Oven_Step[ZONE3]|Oven_Step[ZONE4])    		
-	    	{
-	    		case 0:	
-	    		FanSpeed_Control_CD(FAN_OFF);	
-	    		break;
-	    		case 1:
-	    		case 2:  	 
-	    		Fan_Stop_Timeout_CD=3;		
-	    		FanSpeed_Control_CD(FAN_SILENCE);
-	    		break;
-	    		case 3:
-	    		case 4:
-	    		Fan_Stop_Timeout_CD=5;  	    		
-	    		FanSpeed_Control_CD(FAN_LOW);
-	    		break;   
-	    		case 5:
-	    		case 6:   	    		
-	    		case 7:
-	    		Fan_Stop_Timeout_CD=10; 
-	    		FanSpeed_Control_CD(FAN_MID);
-	    		break;    		
-	    		case 8:  
-	    		default: 	    	
-	    		Fan_Stop_Timeout_CD=10;	
-	    		FanSpeed_Control_CD(FAN_MAX);    		
-	    		break;    		 		
-	    	}  
-    } 
-    else
-    {
-    	Fan_Stop_Timeout_CD--;
-    }       	
 }
 /****************************************************************************/
 void Procces_Uart_Received(void)
@@ -763,222 +451,232 @@ void Procces_Uart_Received(void)
     }
 }
 /****************************************************************************/
-void USER_PROGRAM(void)
+void State_Procces(void)
 {	
-	//-------------------
-//	if(display_test==0)
-//	{		
-//		if(TimeEvent.sec_1)
-//		{
-//			display_test=1;	
-//		}
-//		return;	
-//	}
-	//-------------------
-	Procces_Uart();
-	//-------------------
-	disableinterrupt();
-	Timers_Procces();
-	enableinterrupt();	
-	//-------------------
-	if(SCAN_CYCLEF) // 10ms
+	disableinterrupt();	
+	Zone_Menu_Procces(ZONE1);
+	Zone_Menu_Procces(ZONE2);
+	Zone_Menu_Procces(ZONE3);
+	Zone_Menu_Procces(ZONE4);  		 	
+	Power_Limit_Procces();
+	Timer_Menu_Procces();	 		
+	enableinterrupt();
+}
+/****************************************************************************/
+void Fan_Procces(Timers_t timer)
+{     	        		
+	if(FAN_AB_STOP_TIMER == timer)
 	{
-		GET_KEY_BITMAP();
-		Key_Value=0;
-		MultiKey_Fail_Flag=0;
-		Show_Version=0;
-		disableinterrupt();
-		DATA_BUF[2]<<=4;
-		Key_Value|=DATA_BUF[0];
-		Key_Value|=(uint16_t)((uint16_t)DATA_BUF[1]<<8);
-		Key_Value|=(uint16_t)((uint16_t)DATA_BUF[2]<<8);
-		enableinterrupt();
+  		switch(Oven_Step[ZONE1]|Oven_Step[ZONE2])    		
+	    {
+	    	case 0:	
+	    	Start_Timer(FAN_AB_STOP_TIMER, FAN_PROCCES_TIMEOUT);
+	    	FanSpeed_Control_AB(FAN_OFF);	
+	    	break;
+	    	case 1:
+	    	case 2:  	 
+	    	Start_Timer(FAN_AB_STOP_TIMER, _SEC(3)); 		
+	    	FanSpeed_Control_AB(FAN_SILENCE);
+	    	break;
+	    	case 3:
+	    	case 4:
+	        Start_Timer(FAN_AB_STOP_TIMER, _SEC(5));   	    		
+	    	FanSpeed_Control_AB(FAN_LOW);
+	    	break;   
+	    	case 5:
+	    	case 6:   	    		
+	    	case 7:
+	    	Start_Timer(FAN_AB_STOP_TIMER, _SEC(10)); 
+	    	FanSpeed_Control_AB(FAN_MID);
+	    	break;    		
+	    	case 8:  
+	    	default: 	    	
+	    	Start_Timer(FAN_AB_STOP_TIMER, _SEC(10)); 
+	    	FanSpeed_Control_AB(FAN_MAX);    		
+	    	break;    		 		
+	   	}  
 	}
-	//-------------------
-	if(Key_Value && Pressed_Time == 0 )// tounch keys
-	{						
-		System_Off_Timeout=0;
-		Display_Info_Timeout=0;
-		Pressed_Time++;
-		if(System==SYSTEM_LOCK)
-		{			
-			if(Key_Value == KEY_ON_OFF)
+	else //if(FAN_CD_STOP_TIMER == timer)
+	{
+		switch(Oven_Step[ZONE3]|Oven_Step[ZONE4])    		
+	   	{
+	    	case 0:	
+	    	Start_Timer(FAN_CD_STOP_TIMER, FAN_PROCCES_TIMEOUT);
+	    	FanSpeed_Control_CD(FAN_OFF);	
+	    	break;
+	    	case 1:
+	    	case 2:  	 
+	    	Start_Timer(FAN_CD_STOP_TIMER, _SEC(3)); 		
+	    	FanSpeed_Control_CD(FAN_SILENCE);
+	    	break;
+	    	case 3:
+	    	case 4:
+	    	Start_Timer(FAN_CD_STOP_TIMER, _SEC(5));  	    		
+	    	FanSpeed_Control_CD(FAN_LOW);
+	    	break;   
+	    	case 5:
+	    	case 6:   	    		
+	    	case 7:
+	    	Start_Timer(FAN_CD_STOP_TIMER, _SEC(10)); 
+	    	FanSpeed_Control_CD(FAN_MID);
+	    	break;    		
+	    	case 8:  
+	    	default: 	    	
+	    	Start_Timer(FAN_CD_STOP_TIMER, _SEC(10)); 
+	    	FanSpeed_Control_CD(FAN_MAX);    		
+	    	break;    		 		
+	   	}  	
+	}      	
+}
+/****************************************************************************/
+void Event_Scheduled_Timer(Timers_t timer_id)
+{
+	switch(timer_id)
+	{
+		case ZONE1_BOOST_TIMER: 				
+		case ZONE2_BOOST_TIMER:
+		case ZONE3_BOOST_TIMER:
+		case ZONE4_BOOST_TIMER: 
+			if(Oven_Step[timer_id-ZONE1_BOOST_TIMER]==STEP_B)
 			{
 				Buzzer_Beep(KEY_BEEP_MS);
-				System=SYSTEM_OFF;		
-				Timer_Set(0, ZONE1);					
-				Timer_Set(0, ZONE2);					
-				Timer_Set(0, ZONE3);					
-				Timer_Set(0, ZONE4);					
-				Timer_Set(0, ZONE_NONE);					
+				Oven_Step[timer_id-ZONE1_BOOST_TIMER]=STEP_9;	
+			} 		
+		break;
+		case ZONE1_PAN_TIMER:
+		case ZONE2_PAN_TIMER:
+		case ZONE3_PAN_TIMER:
+		case ZONE4_PAN_TIMER: 		
+		#ifndef TEST_MODE
+			if(Zone_NoPan_Flag[timer_id-ZONE1_PAN_TIMER]==SET)
+			{				
+				Oven_Step[timer_id-ZONE1_PAN_TIMER]=STEP_0;
+				Zone_NoPan_Flag[timer_id-ZONE1_PAN_TIMER]=RESET;
 			}
-		}
-		else if(System==SYSTEM_ON)
-		{			
-			Relay_Pull();
-			Buzzer_Beep(KEY_BEEP_MS);									
-			switch(Key_Value)
+			else
 			{
-				case KEY_ON_OFF:					
-					System=SYSTEM_OFF;	 
-					Timer_Set(0, ZONE1);					
-					Timer_Set(0, ZONE2);					
-					Timer_Set(0, ZONE3);					
-					Timer_Set(0, ZONE4);					
-					Timer_Set(0, ZONE_NONE);					
-					break;
-				case KEY_TIMER:
-					if(timer_alarm != 0)
-					{
-						timer_alarm=0;
-					}
-					else if(Timer_SetDisplay_On==0)
-					{
-						Timer_SetMode_On=1;				
-					}
-					else
-					{
-						Timer_SetDisplay_On=0;
-						Select_Zone=ZONE_NONE;									
-					}
-					break;
-				case KEY_BOOST:
-					Slider_Value=STEP_BOOST;
-					if(Select_Zone!=ZONE_NONE)																
-					{
-					  Boost_Timeout[Select_Zone]=BOOST_TIMER;	
-					}
-					break;
-				case KEY_ZONE1:
-						if(Select_Zone==ZONE1)
-						{
-							Select_Zone=ZONE_NONE;
-							Timer_SetDisplay_On=0;
-						}
-						else
-						{
-							Show_Time=0;							
-							Select_Zone=ZONE1;
-							Slider_Value=Oven_Step[ZONE1];
-						}
-					break;
-				case KEY_ZONE2:
-						if(Select_Zone==ZONE2)
-						{
-							Select_Zone=ZONE_NONE;
-							Timer_SetDisplay_On=0;
-						}
-						else
-						{
-							Show_Time=0;
-							Select_Zone=ZONE2;
-							Slider_Value=Oven_Step[ZONE2];
-						}
-					break;
-				case KEY_ZONE3:
-						if(Select_Zone==ZONE3)
-						{
-							Select_Zone=ZONE_NONE;
-							Timer_SetDisplay_On=0;							
-						}
-						else
-						{
-							Show_Time=0;
-							Select_Zone=ZONE3;
-							Slider_Value=Oven_Step[ZONE3];
-						}
-					break;
-				case KEY_ZONE4:
-						if(Select_Zone==ZONE4)
-						{
-							Select_Zone=ZONE_NONE;
-							Timer_SetDisplay_On=0;							
-						}
-						else
-						{
-							Show_Time=0;
-							Select_Zone=ZONE4;
-							Slider_Value=Oven_Step[ZONE4];
-						}
-					break;
-			case KEY_S1:
-				if(Timer_Set_Value)
-				{
-					Timer_Set_Value--;
-				}		
-				break;			
-			case KEY_S6:
-				if(Timer_Set_Value<99)
-				{
-					Timer_Set_Value++;
-				}					
-				default:
-					break;
-			}			
-		}
-		timer_alarm=0;
-	}
-	if(Key_Value && Pressed_Time != 0 )// pressed keys
-	{
-		for(j=i=0;i<16;i++)
-		{
-			if((Key_Value >> i) & 0x1);
+				Stop_Timer(ZONE1_ALARM_TIMER + (timer_id-ZONE1_PAN_TIMER));
+				Zone_NoPan_Flag[timer_id-ZONE1_PAN_TIMER]=SET;
+				Start_Timer(timer_id, PAN_EXIT_TIMEOUT);	
+			}
+			Start_Timer(SYSTEM_OFF_TIMER,SYSTEM_OFF_TIMEOUT);
+		#endif			 				
+		break;
+		case ZONE1_COMMUNICATIN_TIMER:
+		case ZONE2_COMMUNICATIN_TIMER:
+		case ZONE3_COMMUNICATIN_TIMER:
+		case ZONE4_COMMUNICATIN_TIMER:
+		#ifndef TEST_MODE
+			Ovens_Error[timer_id - ZONE1_COMMUNICATIN_TIMER]|= NO_CONNECTION_OVEN;	
+			Buzzer_Beep(FAIL_BEEP_MS);
+		#endif
+		break;
+		case ZONE1_ALARM_TIMER:
+		case ZONE2_ALARM_TIMER:
+		case ZONE3_ALARM_TIMER:
+		case ZONE4_ALARM_TIMER:
+				Oven_Step[timer_id-ZONE1_ALARM_TIMER]=STEP_0;
+		case FREE_ALARM_TIMER: 
+				Alarm_Repeat_Counter=ALARM_REPEAT_VALUE;
+				Start_Timer(ALARM_TONE_TIMER,ALARM_TONE_TIMEOUT);		
+		break;		
+		case ALARM_TONE_TIMER: 
+			if(Alarm_Repeat_Counter)
 			{
-				j++;	
+				Alarm_Repeat_Counter--;
+				Buzzer_Beep(ALARM_BEEP_MS); 
+				Start_Timer(ALARM_TONE_TIMER,ALARM_TONE_TIMEOUT);
+			}
+		break;
+		case SYSTEM_OFF_TIMER: 		
+			if(System!=SYSTEM_OFF)
+			{
+				System_Shutdown();		
+				Start_Timer(SYSTEM_OFF_TIMER,SYSTEM_OFF_TIMEOUT);
+			}
+			else
+			{
+				Start_Timer(UART_PROCCES_TIMER,_SEC(5)); // timer shift until power down
+				Stop_Timer(ZONE1_COMMUNICATIN_TIMER);
+				Stop_Timer(ZONE2_COMMUNICATIN_TIMER);
+				Stop_Timer(ZONE3_COMMUNICATIN_TIMER);
+				Stop_Timer(ZONE4_COMMUNICATIN_TIMER);
+				Relay_Zero();
 			}	
-		}
-		if(((KEY_S1 | KEY_S6) == Key_Value) && (System==SYSTEM_OFF) && (Pressed_Time > VERSION_SHOW_LONG_PRESS_TIME)) 
-		{
-			Show_Version=1;	
-		}	
-		else if((j>1) && (Pressed_Time > MULTI_KEY_FAIL_TIME))
-		{
-			MultiKey_Fail_Flag=1;
-			Buzzer_Beep(KEY_BEEP_MS);
-			Oven_Step[ZONE1]=Oven_Step[ZONE2]=Oven_Step[ZONE3]=Oven_Step[ZONE4]=STEP_0;
-		}
-		else
-		{
-			Show_Version=0;
-			Show_Time=0;		
-		}						
-		if((Key_Value == KEY_ON_OFF) && (System==SYSTEM_OFF) && (Pressed_Time == ONOFF_KEY_LONG_PRESS_TIME))
-		{
-			Relay_Pull();
-			Buzzer_Beep(START_BEEP_MS);
+		break;
+		case MENU_TIMEOUT_TIMER: 
+			Flag.Select_Timer_Display=RESET;
 			Select_Zone=ZONE_NONE;
-			if(System_Lock_Flag)
-			{
-				System=SYSTEM_LOCK;	
-			}
-			else
-			{
-				System=SYSTEM_ON;	
-			}
-		}
-		if((Key_Value == KEY_LOCK) && (System!=SYSTEM_OFF) && (Pressed_Time == LOCK_KEY_LONG_PRESS_TIME))		
+		break;
+		case UART_PROCCES_TIMER: 
+			Start_Timer(UART_PROCCES_TIMER,UART_PROCCES_TIMEOUT); 
+			Send_Command_Uart(); 
+		break;
+		case FAN_AB_STOP_TIMER: 
+		case FAN_CD_STOP_TIMER: 
+			 Fan_Procces(timer_id);
+		break;
+		case KEY_LOCK_DISPLAY_TIMER:
+			Display_Show_Char[4][0]=Display_Show_Char[4][1]=' ';
+			Display_Show_Char[5][0]=Display_Show_Char[5][1]=' ';
+			Display_Show_Point[4][0]=Display_Show_Point[4][1]=RESET;
+			Display_Show_Point[5][0]=Display_Show_Point[5][1]=RESET;
+		break;
+		case STATE_PROCCES_TIMER:
+			Start_Timer(STATE_PROCCES_TIMER,STATE_PROCCES_TIMEOUT); 
+			State_Procces();
+		break;			
+		case DISPLAY_FLIP_TIMER:
+		Start_Timer(DISPLAY_FLIP_TIMER,DISPLAY_FLIP_TIMEOUT);
+		if(Flag.Display_Flip==SET)
 		{
-			Buzzer_Beep(KEY_BEEP_MS);
-			if(System==SYSTEM_LOCK)
-			{
-				System=SYSTEM_ON;
-				System_Lock_Flag=0;
-			}
-			else
-			{
+			Flag.Display_Flip=RESET;
+		}
+		else		
+		{
+			Flag.Display_Flip=SET;	
+		}			
+		Start_Timer(DISPLAY_FLIP_TIMER,DISPLAY_FLIP_TIMEOUT);
+		break;
+	    case KEY_LONG_PRESS_TIMER:	
+			if(Key_Value == KEY_ON_OFF && System==SYSTEM_OFF)
+			{			
+				Buzzer_Beep(START_BEEP_MS);
+				Relay_Pull();
 				Select_Zone=ZONE_NONE;
-				System=SYSTEM_LOCK;	
-				Display_Info_Timeout=0;							
-				System_Lock_Flag=1;
+				if(Flag.System_Locked==RESET)
+				{
+					System=SYSTEM_ON;							
+				}
+				else
+				{
+					System=SYSTEM_LOCK;					
+				}
+				Start_Timer(ZONE1_COMMUNICATIN_TIMER,ZONE_COMMUNICATIN_TIMEOUT); 
+				Start_Timer(ZONE2_COMMUNICATIN_TIMER,ZONE_COMMUNICATIN_TIMEOUT); 
+				Start_Timer(ZONE3_COMMUNICATIN_TIMER,ZONE_COMMUNICATIN_TIMEOUT); 
+				Start_Timer(ZONE4_COMMUNICATIN_TIMER,ZONE_COMMUNICATIN_TIMEOUT); 
 			}
-		}
-		if(Timer_SetDisplay_On==1)
-		{
-			if((System!=SYSTEM_OFF) && (Pressed_Time == TIMER_LONG_PRESS_TIME))
-			{
-				Pressed_Time-=5;				
+			if(Key_Value == KEY_LOCK)
+			{		
+				Select_Zone=ZONE_NONE;
+				Buzzer_Beep(KEY_BEEP_MS);
+				if(System==SYSTEM_ON)		
+				{
+					Flag.System_Locked=SET;					
+					System=SYSTEM_LOCK;					
+				}
+				else if(System==SYSTEM_LOCK)
+				{
+					Flag.System_Locked=RESET;
+					System=SYSTEM_ON;
+				}
+			}
+			if(System==SYSTEM_ON)
+			{							
 				if(Key_Value == KEY_S1)
 				{
+					Start_Timer(KEY_LONG_PRESS_TIMER,_SEC(0.5));	
 					if(Timer_Set_Value>=10)
 					{
 						Buzzer_Beep(KEY_BEEP_MS);
@@ -991,6 +689,7 @@ void USER_PROGRAM(void)
 				}
 				else if(Key_Value == KEY_S6)
 				{
+					Start_Timer(KEY_LONG_PRESS_TIMER,_SEC(0.5));	
 					if(Timer_Set_Value<=89)
 					{
 						Buzzer_Beep(KEY_BEEP_MS);
@@ -1000,12 +699,339 @@ void USER_PROGRAM(void)
 					{
 						Timer_Set_Value=99;								
 					}	
+				}				
+			}			
+	    break;
+		case MULTI_KEY_PRESS_TIMER: 
+			if(((KEY_S1 | KEY_S6) == Key_Value) && (System==SYSTEM_OFF))
+			{								
+				Start_Timer(MULTI_KEY_PRESS_TIMER,VERSION_SHOW_TIMEOUT);
+				switch(Version_Show)
+				{
+					case 0:	
+					case 1:	
+						Version_Show=2;
+						Buzzer_Beep(KEY_BEEP_MS);
+						Display_Show_Char[4][0]='H';
+						Display_Show_Point[4][0]=RESET;
+						Display_Show_Char[5][0]='R';
+						Display_Show_Point[5][0]=RESET;
+						
+						Display_Show_Char[4][1]=(HARDWARE_VERSION/10)+'0';
+						Display_Show_Point[4][1]=SET;
+						Display_Show_Char[5][1]=(HARDWARE_VERSION%10)+'0';
+						Display_Show_Point[5][1]=RESET;						
+					break;
+					case 2:	
+					default:
+						Version_Show=1;
+						Buzzer_Beep(KEY_BEEP_MS);
+						Display_Show_Char[4][0]='S';
+						Display_Show_Point[4][0]=RESET;
+						Display_Show_Char[5][0]='R';
+						Display_Show_Point[5][0]=RESET;
+						
+						Display_Show_Char[4][1]=(SOFTWARE_VERSION/10)+'0';
+						Display_Show_Point[4][1]=SET;
+						Display_Show_Char[5][1]= (SOFTWARE_VERSION%10)+'0';
+						Display_Show_Point[5][1]=RESET;		
+					break;																				
 				}
-				
+			}
+			else if(Version_Show)
+			{
+				Version_Show=0;
+				Display_Show_Char[4][0]=Display_Show_Char[4][1]=' ';
+				Display_Show_Char[5][0]=Display_Show_Char[5][1]=' ';
+				Display_Show_Point[4][0]=Display_Show_Point[4][1]=RESET;
+				Display_Show_Point[5][0]=Display_Show_Point[5][1]=RESET;					
+			}			
+			else 
+			{
+				Display_Show_Char[4][0]='E';
+				Display_Show_Point[4][0]=RESET;
+				Display_Show_Char[5][0]='R';
+				Display_Show_Point[5][0]=RESET;
+				Display_Show_Char[4][1]= '0';
+				Display_Show_Point[4][1]=RESET;
+				Display_Show_Char[5][1]= '3';
+				Display_Show_Point[5][1]=RESET;							
+				Alarm_Repeat_Counter=ALARM_REPEAT_VALUE;
+				Start_Timer(ALARM_TONE_TIMER,ALARM_TONE_TIMEOUT);
+			}
+		break;
+		case TIMER_FAST_MODE_TIMER: break;
+		default:break;
+	}	
+}
+/****************************************************************************/
+DEFINE_ISR( TIMER_ISR, 0x1C ) // 1mSec
+{
+	_ptma1f=0;	
+
+	Uart_Ms_Tick();
+
+	Timers_Ms_Tick();
+	
+    Fan_Control_Tick_Ms();
+    
+    Buzzer_Ms_Tick();   
+}
+/****************************************************************************/
+void USER_PROGRAM_INITIAL(void)
+{	  
+	_pdc=0;
+	_pbc=0;
+	_pac=0x08;
+	_pcc=0;
+ 	_pc =0;
+	_pb2=1;
+
+	_ptm1c0 = 0x38;
+	_ptm1c1 = 0xC1;
+	_ptm1al = 250;
+	_ptm1ah=  0;
+    _ptma1e = 1;
+    _ptmp1e = 0;
+    _ptma1f = 0;
+    _pt1on  = 1;
+    _pt1pau = 0;
+
+    _ctm0c0 = 0x8F;
+    _ctm0c1 = 0xA8;
+    _ctm0al = 448%256;
+    _ctm0ah = 448/256;
+    _ctma0e = 0;
+    _ctmp0e = 0;
+    _ct0on  = 1;
+    _ct0pau = 0;
+
+	Uart_Init();
+ 
+ 	FanSpeed_Control_AB(FAN_OFF);
+ 	FanSpeed_Control_CD(FAN_OFF); 	  
+ 	  
+    Buzzer_Beep(20);
+      
+	Display_CharacterWrite(DISPLAY_DB1, '8');
+	Display_CharacterWrite(DISPLAY_DB2, '8');
+	Display_DotPointWrite(DISPLAY_DB1,TRUE);						
+	Display_DotPointWrite(DISPLAY_DB2,TRUE); 	
+	Display_CharacterWrite(DISPLAY_ZONE(ZONE1), '8');   
+	Display_CharacterWrite(DISPLAY_ZONE(ZONE2), '8');   
+	Display_CharacterWrite(DISPLAY_ZONE(ZONE3), '8');   
+	Display_CharacterWrite(DISPLAY_ZONE(ZONE4), '8'); 
+	Display_DotPointWrite(DISPLAY_ZONE(ZONE1),TRUE);
+	Display_DotPointWrite(DISPLAY_ZONE(ZONE2),TRUE);
+	Display_DotPointWrite(DISPLAY_ZONE(ZONE3),TRUE);
+	Display_DotPointWrite(DISPLAY_ZONE(ZONE4),TRUE);    
+	
+	Stop_All_Timers();
+						
+	Start_Timer(STATE_PROCCES_TIMER,STATE_PROCCES_TIMEOUT + FULL_SEGMENT_TEST_DELAY);   
+	Start_Timer(UART_PROCCES_TIMER,UART_PROCCES_TIMEOUT);   
+	Start_Timer(DISPLAY_FLIP_TIMER,DISPLAY_FLIP_TIMEOUT);	
+	Start_Timer(FAN_AB_STOP_TIMER, FAN_PROCCES_TIMEOUT);		
+	Start_Timer(FAN_CD_STOP_TIMER, FAN_PROCCES_TIMEOUT);
+		
+	System_Shutdown();				
+}
+/****************************************************************************/
+void USER_PROGRAM(void)
+{	
+	//-------------------
+	Refresh_Display();
+	//-------------------
+	Procces_Uart();
+	//-------------------
+	Procces_Scheduled_Timer();
+	//-------------------
+	if(SCAN_CYCLEF) // 10ms
+	{
+		GET_KEY_BITMAP();
+		Key_Value=0;
+		disableinterrupt();
+		DATA_BUF[2]<<=4;
+		Key_Value|=DATA_BUF[0];
+		Key_Value|=(uint16_t)((uint16_t)DATA_BUF[1]<<8);
+		Key_Value|=(uint16_t)((uint16_t)DATA_BUF[2]<<8);
+		enableinterrupt();
+	}
+	//-------------------
+	if(Key_Value == 0)
+	{
+		if(Flag.First_Pressed==SET) // Key Release !
+		{
+			Flag.First_Pressed=RESET;
+			Alarm_Repeat_Counter=0;
+		}
+		Stop_Timer(KEY_LONG_PRESS_TIMER);	
+		if(Version_Show==0)
+		{		
+			Stop_Timer(MULTI_KEY_PRESS_TIMER);				
+		}
+		Stop_Timer(TIMER_FAST_MODE_TIMER);					
+	}
+	else if(Flag.First_Pressed==RESET)// tounch keys
+	{	
+		Flag.First_Pressed=SET;							
+		Start_Timer(KEY_LONG_PRESS_TIMER,KEY_LONG_PRESS_TIMEOUT);
+		Start_Timer(SYSTEM_OFF_TIMER,SYSTEM_OFF_TIMEOUT);				
+		
+		Flag.Display_Flip=RESET;
+		Start_Timer(MENU_TIMEOUT_TIMER,MENU_TIMEOUT);// for key sync.
+		Start_Timer(DISPLAY_FLIP_TIMER,DISPLAY_FLIP_TIMEOUT);// for key sync.
+		
+		if(System==SYSTEM_LOCK)
+		{			
+			if(Key_Value == KEY_ON_OFF)
+			{
+				System_Shutdown();									
 			}
 		}
-		else
+		else if(System==SYSTEM_ON)
+		{						
+			Buzzer_Beep(KEY_BEEP_MS);									
+			switch(Key_Value)
+			{
+				case KEY_ON_OFF:				
+					System_Shutdown();
+					break;
+				case KEY_TIMER:
+					if(Alarm_Repeat_Counter)
+					{
+						Alarm_Repeat_Counter=0;
+					}
+					else if(Flag.Select_Timer_Display==RESET)
+					{
+						if(Select_Zone!=ZONE_NONE)
+						{
+							if(Oven_Step[Select_Zone]>STEP_0)
+							{
+								Flag.Select_Timer_Display=SET;			 
+							}
+						}
+						else
+						{
+							Flag.Select_Timer_Display=SET;		
+						}
+						Timer_Set_Value=DEFAULT_TIME_VALUE;
+					}
+					else
+					{
+						Flag.Select_Timer_Display=RESET;
+						Select_Zone=ZONE_NONE;									
+					}
+					break;
+				case KEY_BOOST:
+					Slider_Value=STEP_B;
+					if(Select_Zone!=ZONE_NONE)																
+					{
+					 	Start_Timer(ZONE1_BOOST_TIMER + Select_Zone, BOOST_TIMEOUT);
+					}
+					break;
+				case KEY_ZONE1:
+						if(Select_Zone==ZONE1)
+						{
+							Select_Zone=ZONE_NONE;
+							Flag.Select_Timer_Display=RESET;							
+						}
+						else
+						{						
+							Select_Zone=ZONE1;							
+							Slider_Value=Oven_Step[ZONE1];
+							Zone_NoPan_Flag[ZONE1]=RESET;							
+						}
+					break;
+				case KEY_ZONE2:
+						if(Select_Zone==ZONE2)
+						{
+							Select_Zone=ZONE_NONE;
+							Flag.Select_Timer_Display=RESET;
+						}
+						else
+						{
+							Select_Zone=ZONE2;							
+							Slider_Value=Oven_Step[ZONE2];
+							Zone_NoPan_Flag[ZONE2]=RESET;							
+						}
+					break;
+				case KEY_ZONE3:
+						if(Select_Zone==ZONE3)
+						{
+							Select_Zone=ZONE_NONE;
+							Flag.Select_Timer_Display=RESET;							
+						}
+						else
+						{
+							Select_Zone=ZONE3;							
+							Slider_Value=Oven_Step[ZONE3];
+							Zone_NoPan_Flag[ZONE3]=RESET;
+						}
+					break;
+				case KEY_ZONE4:
+						if(Select_Zone==ZONE4)
+						{
+							Select_Zone=ZONE_NONE;
+							Flag.Select_Timer_Display=RESET;							
+						}
+						else
+						{
+							Select_Zone=ZONE4;							
+							Slider_Value=Oven_Step[ZONE4];
+							Zone_NoPan_Flag[ZONE4]=RESET;
+						}
+					break;
+			case KEY_S1:
+				Start_Timer(KEY_LONG_PRESS_TIMER,_SEC(1));
+				if(Timer_Set_Value)
+				{
+					Timer_Set_Value--;
+				}		
+				break;			
+			case KEY_S6:
+				Start_Timer(KEY_LONG_PRESS_TIMER,_SEC(1));
+				if(Timer_Set_Value<99)
+				{
+					Timer_Set_Value++;				
+				}					
+				default:
+					break;
+			}	
+			Alarm_Repeat_Counter=0;					
+		}		
+	}
+	else
+	{	
+		for(j=i=0;i<16;i++)
 		{
+			if((Key_Value >> i) & 0x1)
+			{
+				j++;	
+			}	
+		}
+		if(Is_Timer_Active(MULTI_KEY_PRESS_TIMER)==RESET)
+		{
+			if(j>1)
+			{					
+				Stop_Timer(KEY_LONG_PRESS_TIMER);				
+				Start_Timer(MULTI_KEY_PRESS_TIMER,MULTI_KEY_PRESS_TIMEOUT);	
+			}
+		}
+		else if((j<=1) && (Version_Show == 0))
+		{
+			Stop_Timer(MULTI_KEY_PRESS_TIMER);					
+		}
+				
+			if(Select_Zone!=ZONE_NONE)
+			{
+				Flag.Display_Flip=RESET;
+			}
+			Start_Timer(MENU_TIMEOUT_TIMER,MENU_TIMEOUT);// for key sync.
+			if(Version_Show==0)
+			{
+				Start_Timer(DISPLAY_FLIP_TIMER,DISPLAY_FLIP_TIMEOUT);// for key sync.
+			}
 			switch(Key_Value)
 			{
 				case KEY_S1:
@@ -1043,14 +1069,8 @@ void USER_PROGRAM(void)
 					break;
 				default:
 					break;
-			}
-			if((Slider_Value==0) && (Select_Zone != ZONE_NONE))
-			{
-				Timer_Set(0, Select_Zone);	
-				Display_DotPointWrite(DISPLAY_ZONE(Select_Zone),FALSE);	
-			}
-		}	
-	}
+			}	
+	}	
 //-------------------------------
 }
 /****************************************************************************/

@@ -9,6 +9,12 @@
  
  #define SOFTWARE_VERSION  11
  #define HARDWARE_VERSION  10
+ 
+//---------------------------
+#define POWER_LIMIT  2800
+//--------------------------- 
+ 
+#define _SEC(x)  (x*10)
   
 #define ST_CP_595_pin_low   _pc2=0 
 #define ST_CP_595_pin_high  _pc2=1
@@ -32,24 +38,30 @@
 #define KEY_BEEP_MS   	200
 #define START_BEEP_MS   500
 #define ALARM_BEEP_MS   500
-#define ALARM_BEEP_TIMEOUT  30
-#define MENU_TIMEOUT    50
-#define MENU_SHOW_TIME  10
-#define ONOFF_KEY_LONG_PRESS_TIME 30
-#define LOCK_KEY_LONG_PRESS_TIME 30
-#define VERSION_SHOW_LONG_PRESS_TIME 30
-#define LOCK_KEY_DISPLAY_TIMEOUT 20
-#define SYSTEM_OFF_TIMEOUT  60
-#define BOOST_TIMER   300
-#define MULTI_KEY_FAIL_TIME  100
-#define OVEN_START_TIMEOUT   50
-#define OVEN_EXIT_TIMEOUT    600
-#define OVEN_COMMUNICATION_TIMEOUT 250
+#define FAIL_BEEP_MS	2000
 #define DEFAULT_TIME_VALUE 10
-#define TIMER_LONG_PRESS_TIME  20
-//---------------------------
-#define POWER_LIMIT  2800
-//---------------------------
+
+#define FULL_SEGMENT_TEST_DELAY     _SEC(1)
+#define STATE_PROCCES_TIMEOUT		_SEC(0.1)
+#define UART_PROCCES_TIMEOUT		_SEC(0.2)
+#define FAN_PROCCES_TIMEOUT			_SEC(1)
+#define SYSTEM_OFF_TIMEOUT  		_SEC(60)
+#define ALARM_BEEP_TIMEOUT 			_SEC(30)
+#define BOOST_TIMEOUT   			_SEC(300)
+#define MENU_TIMEOUT    			_SEC(5)
+#define ZONE_COMMUNICATIN_TIMEOUT 	_SEC(30)
+#define PAN_TIMEOUT  				_SEC(5)
+#define PAN_EXIT_TIMEOUT  			_SEC(55)
+#define DISPLAY_FLIP_TIMEOUT  		_SEC(0.5)
+#define KEY_LONG_PRESS_TIMEOUT 		_SEC(3)
+#define KEY_LOCK_DISPLAY_TIMEOUT 	_SEC(2)
+#define MULTI_KEY_FAIL_TIMEOUT  	_SEC(10)
+#define TIMER_FAST_MODE_TIMEOUT  	_SEC(2)
+#define MULTI_KEY_PRESS_TIMEOUT     _SEC(10)
+#define ALARM_TONE_TIMEOUT 			_SEC(1)
+#define VERSION_SHOW_TIMEOUT 		_SEC(1)
+
+#define ALARM_REPEAT_VALUE			30
 
 #define KEY_ON_OFF		4
 #define KEY_LOCK		8

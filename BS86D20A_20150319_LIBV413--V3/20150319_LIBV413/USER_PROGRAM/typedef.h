@@ -2,12 +2,27 @@
 #ifndef _TYPEDEF_H
 #define _TYPEDEF_H
 
+#include "USER_PROGRAM.H"
+
+typedef union
+{
+    uint8_t Value;
+    struct
+    {
+        unsigned First_Pressed: 1;
+        unsigned Display_Flip : 1;
+        unsigned Select_Timer_Display : 1;
+        unsigned System_Locked : 1;
+        unsigned Show_Version  : 1;
+
+    };
+}Global_Flag_t;
 
 typedef enum 
 {
-	SYSTEM_OFF,	
+	SYSTEM_OFF=0,	
 	SYSTEM_ON,	
-	SYSTEM_LOCK	
+	SYSTEM_LOCK
 }System_t;
 
 typedef enum 
@@ -23,7 +38,7 @@ typedef enum
 
 typedef enum 
 {
-	ZONE1,	
+	ZONE1=0,	
 	ZONE2,	
 	ZONE3,
 	ZONE4,
@@ -32,7 +47,7 @@ typedef enum
 
 typedef enum 
 {
-	STEP_0,	
+	STEP_0=0,	
 	STEP_1,	
 	STEP_2,
 	STEP_3,
@@ -42,14 +57,14 @@ typedef enum
 	STEP_7,
 	STEP_8,
 	STEP_9,
-	STEP_BOOST
+	STEP_B
 }OvenStep_t;
 
 typedef enum
 {
   RESET = 0,
   SET = !RESET
-} FlagStatus;
+} FlagStatus_t;
 
 
 #endif

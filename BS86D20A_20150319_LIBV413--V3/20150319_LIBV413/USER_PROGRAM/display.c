@@ -152,21 +152,5 @@ void Display_DotPointWrite(Display_t sel, bool dot_point)
 	}
 }
 /****************************************************************************/
-void Display_HexNumberWrite(Display_t sel, uint8_t value)
-{
-	Write_Display(sel, display_characters[value]);
-}
-/****************************************************************************/
-void Display_IntNumberWrite(Display_t sel, uint8_t value)
-{
-	Display_HexNumberWrite(sel,value%10);
-}
-/****************************************************************************/
-void DisplayDB_IntNumberWrite(uint8_t value)
-{
-	Write_Display(DISPLAY_1,display_characters[(value/10)%10]);
-	Write_Display(DISPLAY_2,display_characters[value%10]);
-}
-/****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/

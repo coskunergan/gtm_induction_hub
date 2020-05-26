@@ -16,7 +16,7 @@
 
 typedef union
 {
-    unsigned char Value;
+    uint8_t Value;
     struct
     {
         unsigned Rx_Done: 1;

@@ -11,27 +11,47 @@
 
 #include "USER_PROGRAM.H"
 
-typedef union
-{
-    unsigned char Value;
-    struct
-    {
-        unsigned ms_100		: 1;
-        unsigned ms_200		: 1;
-        unsigned sec_1		: 1;
-    };
-}TimeEvent_t;
+typedef enum 
+{	
+	ZONE1_BOOST_TIMER=0,	
+	ZONE2_BOOST_TIMER,	
+	ZONE3_BOOST_TIMER,
+	ZONE4_BOOST_TIMER,
+	ZONE1_PAN_TIMER,
+	ZONE2_PAN_TIMER,
+	ZONE3_PAN_TIMER,
+	ZONE4_PAN_TIMER,
+	ZONE1_COMMUNICATIN_TIMER,
+	ZONE2_COMMUNICATIN_TIMER,
+	ZONE3_COMMUNICATIN_TIMER,
+	ZONE4_COMMUNICATIN_TIMER,	
+	ZONE1_ALARM_TIMER,	
+	ZONE2_ALARM_TIMER,	
+	ZONE3_ALARM_TIMER,	
+	ZONE4_ALARM_TIMER,		
+	FREE_ALARM_TIMER,	
+	ALARM_TONE_TIMER,
+	SYSTEM_OFF_TIMER,	
+	MENU_TIMEOUT_TIMER,	
+	UART_PROCCES_TIMER,	
+	FAN_AB_STOP_TIMER,
+	FAN_CD_STOP_TIMER,
+	KEY_LOCK_DISPLAY_TIMER,
+	STATE_PROCCES_TIMER,	
+	DISPLAY_FLIP_TIMER,
+    KEY_LONG_PRESS_TIMER,			
+	MULTI_KEY_PRESS_TIMER,
+	TIMER_FAST_MODE_TIMER,
+	NUMBER_OF_TIMER
+}Timers_t;
 
 void Timers_Ms_Tick(void);
-void Buzzer_Beep(uint16_t value);
-void Timers_Procces(void);
-void Procces_100mSec(void);
-void Procces_200mSec(void);
-void Procces_1Sec(void);
-void Timer_Done(uint8_t index);
-void Alarm_Stop(void);
-void Timer_Second_Procces(void);
-void Timer_Set(uint16_t delay, uint8_t index);
-uint8_t Get_Elapsed_Time(uint8_t *index);
+void Procces_Scheduled_Timer(void);
+void Start_Timer(Timers_t timer_id, uint16_t delay);
+void Stop_Timer(Timers_t timer_id);
+void Stop_All_Timers(void);
+void Event_Scheduled_Timer(Timers_t timer_id);
+FlagStatus_t Is_Timer_Active(Timers_t timer_id);
+uint16_t Get_Timer_Elapsed(Timers_t timer_id);
 
 #endif 

@@ -48,8 +48,5 @@ typedef enum
 void Refresh_Display(void);
 void Display_CharacterWrite(Display_t sel, char value);
 void Display_DotPointWrite(Display_t sel, bool dot_point);
-void Display_HexNumberWrite(Display_t sel, uint8_t value);
-void Display_IntNumberWrite(Display_t sel, uint8_t value);
-void DisplayDB_IntNumberWrite(unsigned char value);
 
 #endif

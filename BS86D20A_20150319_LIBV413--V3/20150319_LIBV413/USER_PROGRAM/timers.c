@@ -8,94 +8,90 @@
 
 #include "timers.h"
 
-volatile uint16_t timecounter=0;
-volatile TimeEvent_t TimeEvent;
+#define TIMER_OFF_VALUE 0xFFFF
 
-uint32_t timers_tick=0;
-uint32_t timers[5]={0};
-extern void Timer_Alarm_Done(uint8_t zone);
+static volatile uint16_t timers_100ms_tick=0;
+static volatile uint16_t timers[NUMBER_OF_TIMER];
+static volatile uint8_t timer_prescaler=0;
 
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
 void Timers_Ms_Tick(void)
 {
-	timecounter++;	
-	if((timecounter % 100)==0)
+	timer_prescaler++;			
+	if(timer_prescaler > 100)
 	{
-		TimeEvent.ms_100=SET;
-		if((timecounter % 200)==0)
-		{
-			TimeEvent.ms_200=SET;
-			if((timecounter % 1000)==0)
-			{
-				TimeEvent.sec_1=SET;
-				timecounter=0;
-			}
-		}
-	}		
+		timer_prescaler=0;
+		timers_100ms_tick++;	
+		timers_100ms_tick%=60000; // max delay 6000 min
+	}
 }
 /****************************************************************************/
-void Timers_Procces(void)
+void Procces_Scheduled_Timer(void)
 {
-    if(TimeEvent.ms_100)
-    {
-    	TimeEvent.ms_100=RESET;
-    	Procces_100mSec();
-    }
-    if(TimeEvent.ms_200)
-    {
-    	TimeEvent.ms_200=RESET;
-    	Procces_200mSec();
-    }
-    if(TimeEvent.sec_1)
-    {
-    	TimeEvent.sec_1=RESET;
-    	Procces_1Sec();
-    }
-}
-/****************************************************************************/
-void Timer_Second_Procces(void)
-{
-	uint8_t i;
-	timers_tick++;
+	uint8_t t;
 	
-	for(i=0;i<5;i++)
+	for(t=0;t<NUMBER_OF_TIMER;t++)
 	{
-		if(timers[i]==timers_tick)
+		if(timers[t]==timers_100ms_tick)
 		{
-			Timer_Alarm_Done(i);		
+			timers[t]=TIMER_OFF_VALUE;
+			Event_Scheduled_Timer(t);			
+			break;		
 		}
 	}		
 }
+/****************************************************************************/
+void Start_Timer(Timers_t timer_id, uint16_t delay)
+{
+	uint32_t temp = (timers_100ms_tick + delay);
 
-/****************************************************************************/
-void Timer_Set(uint16_t delay, uint8_t index)
-{
-	timers[index]=timers_tick + (delay*60)-1;
+	if(60000 > temp)
+	{
+		timers[timer_id]=temp;	
+	}
+	else
+	{
+		timers[timer_id]= delay - (60000 - timers_100ms_tick);
+	}
 }
 /****************************************************************************/
-uint8_t Get_Elapsed_Time(uint8_t *index)
+void Stop_Timer(Timers_t timer_id)
 {
-	uint8_t i;
-	uint32_t temp=0xFFFFFFFF;
+	timers[timer_id]=TIMER_OFF_VALUE;
+}
+/****************************************************************************/
+FlagStatus_t Is_Timer_Active(Timers_t timer_id)
+{
+	if(timers[timer_id]==TIMER_OFF_VALUE)
+	{
+	  	return RESET;	
+	}
+	return SET;	
+}
+/****************************************************************************/
+void Stop_All_Timers(void)
+{
+	uint8_t t;
 	
-	for(i=0;i<5;i++)
+	for(t=0;t<NUMBER_OF_TIMER;t++)
+	{	
+		timers[t]=TIMER_OFF_VALUE;
+	}
+}
+/****************************************************************************/
+uint16_t Get_Timer_Elapsed(Timers_t timer_id)
+{	
+	if(timers[timer_id] != TIMER_OFF_VALUE)
 	{
-		if(timers[i] > timers_tick)
+		if(timers_100ms_tick <= timers[timer_id])
 		{
-			if((timers[i]-timers_tick) < temp)
-			{
-				temp=timers[i]-timers_tick;
-				*index=i;
-			}
+			return (timers[timer_id]-timers_100ms_tick);
 		}
-	}			
-	if(temp == 0xFFFFFFFF)			
-	{
-		return 0;	
-	}	
-	return (uint8_t)(temp/60)+1;
+		return ((60000 - timers_100ms_tick) + timers[timer_id]);
+	}
+	return TIMER_OFF_VALUE;					
 }
 /****************************************************************************/
 /****************************************************************************/
