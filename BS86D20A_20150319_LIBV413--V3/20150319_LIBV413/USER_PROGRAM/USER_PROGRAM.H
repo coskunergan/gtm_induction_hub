@@ -29,6 +29,10 @@
 
 #include  "timers.h"
 
+#include  "crc16.h"
+
+#include  "buzzer.h"
+
 void Uart_Rx_Done_Event(void);
 
 #endif 

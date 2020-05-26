@@ -8,12 +8,9 @@
  
 #include  "USER_PROGRAM.H"  
 
-//#define TEST_MODE  
+#define TEST_MODE  
 
 /****************************************************************************/
-
-extern TimeEvent_t TimeEvent;
-extern UartEvent_t UartEvent;
 
 uint16_t Key_Value=0;
 System_t System=0;
@@ -61,7 +58,9 @@ DEFINE_ISR( TIMER_ISR, 0x1C ) // 1mSec
 	
     Fan_Control_Tick_Ms();
     
-    Refresh_Display();
+    Buzzer_Ms_Tick();
+    
+    Refresh_Display(); // ~ 140 uSec
 }
 /****************************************************************************/
 void USER_PROGRAM_INITIAL(void)
@@ -545,26 +544,6 @@ void Zone_Menu_Procces(Zone_t zone)
 	}	
 }
 /****************************************************************************/
-uint16_t Calc_CRC16(uint8_t *pData, uint8_t length)
-{
-    uint8_t j;
-    uint16_t reg_crc = 0xFFFF;
-
-    while(length--)
-    {
-        reg_crc^=*pData++;
-
-        for(j=0;j<8;j++)
-        {
-            if(reg_crc&0x01)
-                reg_crc=(reg_crc>>1)^0xA001;
-            else
-                reg_crc=reg_crc>>1;
-        }
-    } 
-    return reg_crc;
-}
-/****************************************************************************/
 void Send_Command_Ovens(void)
 {
 	static uint8_t oven=0;
@@ -626,59 +605,8 @@ void Receive_Packet_Handle(Zone_t zone)
 	}
 }
 /****************************************************************************/
-void Get_Command_Ovens(void)
+void Procces_100mSec(void)
 {
-	uint16_t crc;
-    Receive_Byte=Uart_Get_Buffer(Receive_Buffer);   
-    if(Receive_Byte==11)
-    {
-    	crc=Calc_CRC16(Receive_Buffer,7);    	
-    	if(	(Receive_Buffer[7]==(uint8_t)(crc>>8)) && (Receive_Buffer[8]==(uint8_t)(crc)))
-    	{
-		    if(Receive_Buffer[0]== 'R' && Receive_Buffer[1]== 'X' && Receive_Buffer[2]== 'A' && Receive_Buffer[3]== ':')
-		    {		    	 
-		     	switch(Receive_Buffer[4] & 0xC0) 
-		     	{		     	
-		     		case 0x40: 
-						Receive_Packet_Handle(ZONE1);
-		     		break;		     		
-		     		case 0xC0:
-						Receive_Packet_Handle(ZONE2);			     			     		
-		     		break;		     		
-		     		case 0x80:
-						Receive_Packet_Handle(ZONE3);			     			     		
-		     		break;		     		
-		     		case 0x00:
-						Receive_Packet_Handle(ZONE4);						    			     		  		
-		     		break;		     				     				     		
-		     	}		    
-		    }
-    	}
-    }	
-}
-/****************************************************************************/
-void USER_PROGRAM(void)
-{	
-	if(display_test==0)
-	{		
-		if(TimeEvent.sec_1)
-		{
-			display_test=1;	
-		}
-		return;	
-	}
-	if(UartEvent.Rx_Done)
-	{
-		UartEvent.Rx_Done=RESET;
-		Get_Command_Ovens();
-	}
-    if(TimeEvent.ms_10)
-    {
-    	TimeEvent.ms_10=RESET;    	
-    }
-    if(TimeEvent.ms_100)
-    {
-    	TimeEvent.ms_100=RESET;
     	Display_Info_Timeout++;    	
     	if(Show_Time>MENU_TIMEOUT)
     	{
@@ -702,74 +630,74 @@ void USER_PROGRAM(void)
 		Power_Limit_Procces();
 		Timer_SetMode_On=0;
 		Show_Time++;
-    }
-    if(TimeEvent.ms_200)
+}
+/****************************************************************************/
+void Procces_200mSec(void)
+{
+	Send_Command_Ovens();
+}
+/****************************************************************************/
+void Procces_1Sec(void)
+{
+	if(timer_alarm != 0)
+	{
+		timer_alarm--;
+		Buzzer_Beep(ALARM_BEEP_MS);
+	}    	
+    Boost_Timer_Procces();
+    Timer_Second_Procces();
+    #ifndef TEST_MODE
+    System_Off_Timeout++;
+    #endif
+    if(System_Off_Timeout>SYSTEM_OFF_TIMEOUT)
     {
-    	TimeEvent.ms_200=RESET;
-    	Send_Command_Ovens();
-    }
-    if(TimeEvent.sec_1)
-    {
-    	TimeEvent.sec_1=RESET;
-		if(timer_alarm != 0)
-		{
-			timer_alarm--;
-			Buzzer_Beep(ALARM_BEEP_MS);
-		}    	
-    	Boost_Timer_Procces();
-    	Timer_Second_Procces();
-    	#ifndef TEST_MODE
-    	System_Off_Timeout++;
-    	#endif
-    	if(System_Off_Timeout>SYSTEM_OFF_TIMEOUT)
+    	System_Off_Timeout=0;
+    	if(System==SYSTEM_ON || System== SYSTEM_LOCK)
     	{
-    		System_Off_Timeout=0;
-    		if(System==SYSTEM_ON || System== SYSTEM_LOCK)
-    		{
-    			System=SYSTEM_OFF;						
-				Timer_Set(0, ZONE_NONE);    				
-    		}
-    		else
-    		{    	    		
-    			Relay_Zero();
-    		}
-    	}       	        
-    	if(Fan_Stop_Timeout_AB==0)
-    	{
-	    	switch(Oven_Step[ZONE1]|Oven_Step[ZONE2])    		
-	    	{
-	    		case 0:	
-	    		FanSpeed_Control_AB(FAN_OFF);	
-	    		break;
-	    		case 1:
-	    		case 2:  	 
-	    		Fan_Stop_Timeout_AB=3;		
-	    		FanSpeed_Control_AB(FAN_SILENCE);
-	    		break;
-	    		case 3:
-	    		case 4:
-	    		Fan_Stop_Timeout_AB=5;  	    		
-	    		FanSpeed_Control_AB(FAN_LOW);
-	    		break;   
-	    		case 5:
-	    		case 6:   	    		
-	    		case 7:
-	    		Fan_Stop_Timeout_AB=10; 
-	    		FanSpeed_Control_AB(FAN_MID);
-	    		break;    		
-	    		case 8:  
-	    		default: 	    	
-	    		Fan_Stop_Timeout_AB=10;	
-	    		FanSpeed_Control_AB(FAN_MAX);    		
-	    		break;    		 		
-	    	}  
-    	} 
+    		System=SYSTEM_OFF;						
+			Timer_Set(0, ZONE_NONE);    				
+    	}
     	else
-    	{
-    		Fan_Stop_Timeout_AB--;
-    	}    
-    	if(Fan_Stop_Timeout_CD==0)
-    	{
+    	{    	    		
+    			Relay_Zero();
+    	}
+    }       	        
+    if(Fan_Stop_Timeout_AB==0)
+    {
+	    switch(Oven_Step[ZONE1]|Oven_Step[ZONE2])    		
+	    {
+	    	case 0:	
+	    	FanSpeed_Control_AB(FAN_OFF);	
+	    	break;
+	    	case 1:
+	    	case 2:  	 
+	    	Fan_Stop_Timeout_AB=3;		
+	    	FanSpeed_Control_AB(FAN_SILENCE);
+	    	break;
+	    	case 3:
+	    	case 4:
+	    	Fan_Stop_Timeout_AB=5;  	    		
+	    	FanSpeed_Control_AB(FAN_LOW);
+	    	break;   
+	    	case 5:
+	    	case 6:   	    		
+	    	case 7:
+	    	Fan_Stop_Timeout_AB=10; 
+	    	FanSpeed_Control_AB(FAN_MID);
+	    	break;    		
+	    	case 8:  
+	    	default: 	    	
+	    	Fan_Stop_Timeout_AB=10;	
+	    	FanSpeed_Control_AB(FAN_MAX);    		
+	    	break;    		 		
+	   	}  
+    } 
+   	else
+    {
+    	Fan_Stop_Timeout_AB--;
+    }    
+    if(Fan_Stop_Timeout_CD==0)
+    {
 	    	switch(Oven_Step[ZONE3]|Oven_Step[ZONE4])    		
 	    	{
 	    		case 0:	
@@ -797,13 +725,62 @@ void USER_PROGRAM(void)
 	    		FanSpeed_Control_CD(FAN_MAX);    		
 	    		break;    		 		
 	    	}  
-    	} 
-    	else
+    } 
+    else
+    {
+    	Fan_Stop_Timeout_CD--;
+    }       	
+}
+/****************************************************************************/
+void Procces_Uart_Received(void)
+{
+	uint16_t crc;
+    Receive_Byte=Uart_Get_Buffer(Receive_Buffer);   
+    if(Receive_Byte==11)
+    {
+    	crc=Calc_CRC16(Receive_Buffer,7);    	
+    	if(	(Receive_Buffer[7]==(uint8_t)(crc>>8)) && (Receive_Buffer[8]==(uint8_t)(crc)))
     	{
-    		Fan_Stop_Timeout_CD--;
-    	}       	
+		    if(Receive_Buffer[0]== 'R' && Receive_Buffer[1]== 'X' && Receive_Buffer[2]== 'A' && Receive_Buffer[3]== ':')
+		    {		    	 
+		     	switch(Receive_Buffer[4] & 0xC0) 
+		     	{		     	
+		     		case 0x40: 
+						Receive_Packet_Handle(ZONE1);
+		     		break;		     		
+		     		case 0xC0:
+						Receive_Packet_Handle(ZONE2);			     			     		
+		     		break;		     		
+		     		case 0x80:
+						Receive_Packet_Handle(ZONE3);			     			     		
+		     		break;		     		
+		     		case 0x00:
+						Receive_Packet_Handle(ZONE4);						    			     		  		
+		     		break;		     				     				     		
+		     	}		    
+		    }
+    	}
     }
-//------------------------------- 
+}
+/****************************************************************************/
+void USER_PROGRAM(void)
+{	
+	//-------------------
+//	if(display_test==0)
+//	{		
+//		if(TimeEvent.sec_1)
+//		{
+//			display_test=1;	
+//		}
+//		return;	
+//	}
+	//-------------------
+	Procces_Uart();
+	//-------------------
+	disableinterrupt();
+	Timers_Procces();
+	enableinterrupt();	
+	//-------------------
 	if(SCAN_CYCLEF) // 10ms
 	{
 		GET_KEY_BITMAP();
@@ -817,7 +794,7 @@ void USER_PROGRAM(void)
 		Key_Value|=(uint16_t)((uint16_t)DATA_BUF[2]<<8);
 		enableinterrupt();
 	}
-//-------------------------------
+	//-------------------
 	if(Key_Value && Pressed_Time == 0 )// tounch keys
 	{						
 		System_Off_Timeout=0;

@@ -30,5 +30,7 @@ bool tx_pop(uint8_t *b);
 void rx_push(uint8_t b);
 void Uart_Send_Buffer(uint8_t *ptr, uint8_t size);
 uint8_t Uart_Get_Buffer(uint8_t *ptr);
+void Procces_Uart_Received(void);
+void Procces_Uart(void);
 
 #endif 
