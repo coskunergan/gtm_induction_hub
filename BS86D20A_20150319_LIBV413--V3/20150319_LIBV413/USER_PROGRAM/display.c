@@ -53,9 +53,7 @@ volatile uint8_t display_buffer[NUMBEROFDISPLAY];
 /****************************************************************************/
 void HC595SendValue(uint16_t value) 
 {
-	uint16_t i;
-	
-	i=0x8000;
+	uint16_t i=0x8000;
 	while(i)
 	{		
 		if(value & i)
@@ -78,9 +76,16 @@ void HC595SendValue(uint16_t value)
 void Refresh_Display(void)
 {
 	static uint8_t step=0;	
-	HC595SendValue( (uint16_t)((uint16_t)display_buffer[step]<<8) | display_coms[step] ); 																	
-	step++;
-	step%=NUMBEROFDISPLAY;
+	HC595SendValue( (uint16_t)((uint16_t)display_buffer[step]<<8) | display_coms[step] ); 																		
+	step+=2;
+	if(step==NUMBEROFDISPLAY)
+	{
+		step=1;
+	}
+	else if(step>NUMBEROFDISPLAY)
+	{
+		step=0;
+	}	
 }
 /****************************************************************************/
 void Write_Display(uint8_t index, uint8_t value)

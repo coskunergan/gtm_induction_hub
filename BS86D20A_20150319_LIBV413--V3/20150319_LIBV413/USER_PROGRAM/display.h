@@ -13,7 +13,7 @@
 
 typedef enum 
 {
-	DISPLAY_1,	
+	DISPLAY_1=0,	
 	DISPLAY_2,	
 	DISPLAY_3,
 	DISPLAY_4,

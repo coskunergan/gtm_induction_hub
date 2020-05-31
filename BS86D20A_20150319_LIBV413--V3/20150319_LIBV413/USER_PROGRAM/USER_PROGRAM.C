@@ -8,7 +8,7 @@
  
 #include  "USER_PROGRAM.H"  
 
-//#define TEST_MODE  
+#define TEST_MODE  
 
 /****************************************************************************/
 
@@ -22,8 +22,8 @@ Oven_Error_t Ovens_Error[4]={0};
 uint16_t Oven_Start_Timeout[4]={0};
 uint8_t Oven_Communication_Timeout[4]={0};
 FlagStatus_t Zone_NoPan_Flag[4]={0};
-uint8_t Display_Show_Char[6][2];
-FlagStatus_t Display_Show_Point[6][2];
+uint8_t Display_Show_Char[NUMBEROFDISPLAY][2];
+FlagStatus_t Display_Show_Point[NUMBEROFDISPLAY][2];
 uint8_t Version_Show=0;
 uint8_t i,j;
 uint8_t Timer_Set_Value=0;
@@ -57,6 +57,13 @@ void Timer_Menu_Procces(void)
 	uint16_t temp,delay;
 	uint8_t i,zone;	
 
+	if(Is_Timer_Active(DISPLAY_CLEAR_TIMER)==RESET)
+	{
+		Display_Show_Char[DISPLAY_5][0]=Display_Show_Char[DISPLAY_5][1]=' ';
+		Display_Show_Char[DISPLAY_6][0]=Display_Show_Char[DISPLAY_6][1]=' ';
+		Display_Show_Point[DISPLAY_5][0]=Display_Show_Point[DISPLAY_5][1]=RESET;
+		Display_Show_Point[DISPLAY_6][0]=Display_Show_Point[DISPLAY_6][1]=RESET;				
+	}
 	if(Flag.Select_Timer_Display==SET)
 	{
 		if(Timer_Set_Value)
@@ -67,10 +74,10 @@ void Timer_Menu_Procces(void)
 		{		
 			Stop_Timer(ZONE1_ALARM_TIMER+Select_Zone);							
 		}
-		Display_Show_Char[4][0]=((Timer_Set_Value/10)%10)+'0';		
-		Display_Show_Char[4][1]=' ';
-		Display_Show_Char[5][0]= (Timer_Set_Value%10)+'0';
-		Display_Show_Char[5][1]=' ';		
+		Display_Show_Char[DISPLAY_5][0]=((Timer_Set_Value/10)%10)+'0';		
+		Display_Show_Char[DISPLAY_5][1]=' ';
+		Display_Show_Char[DISPLAY_6][0]= (Timer_Set_Value%10)+'0';
+		Display_Show_Char[DISPLAY_6][1]=' ';		
 	}
 	else
 	{
@@ -88,7 +95,7 @@ void Timer_Menu_Procces(void)
 				else
 				{
 					Start_Timer(SYSTEM_OFF_TIMER,SYSTEM_OFF_TIMEOUT); // shift for alarm.
-					Display_Show_Point[5][0]=Display_Show_Point[5][1]=SET;
+					Display_Show_Point[DISPLAY_6][0]=Display_Show_Point[DISPLAY_6][1]=SET;
 				}		
 				if(temp < delay)
 				{
@@ -104,7 +111,7 @@ void Timer_Menu_Procces(void)
 				}
 				else
 				{
-					Display_Show_Point[5][0]=Display_Show_Point[5][1]=RESET;
+					Display_Show_Point[DISPLAY_6][0]=Display_Show_Point[DISPLAY_6][1]=RESET;
 				}
 			}					
 		}
@@ -125,74 +132,43 @@ void Timer_Menu_Procces(void)
 					Display_Show_Point[ZONE4][1]=RESET;				
 				break;
 				default:
-					Display_Show_Point[5][1]=RESET;			
+					Display_Show_Point[DISPLAY_6][1]=RESET;			
 				break;								
 			}
-			if(Alarm_Repeat_Counter==0)
-			{
-				delay+=600;
-				Display_Show_Char[4][0]=Display_Show_Char[4][1]=((delay/6000)%10)+'0';		
-				Display_Show_Char[5][0]=Display_Show_Char[5][1]=((delay/600)%10) +'0';
-			}
-			else
-			{
-				Display_Show_Char[4][0]='0';
-				Display_Show_Char[5][0]='0';
-				Display_Show_Char[4][1]=' ';
-				Display_Show_Char[5][1]=' ';				
-			}					
+			delay+=600;
+			Display_Show_Char[DISPLAY_5][0]=Display_Show_Char[DISPLAY_5][1]=((delay/6000)%10)+'0';		
+			Display_Show_Char[DISPLAY_6][0]=Display_Show_Char[DISPLAY_6][1]=((delay/600)%10) +'0';		
 		}
-		else if(Version_Show == 0)
-		{
-			if(Alarm_Repeat_Counter==0)
-			{
-				Display_Show_Char[4][0]=Display_Show_Char[4][1]=' ';
-				Display_Show_Char[5][0]=Display_Show_Char[5][1]=' ';
-				Display_Show_Point[4][0]=Display_Show_Point[4][1]=RESET;
-				Display_Show_Point[5][0]=Display_Show_Point[5][1]=RESET;				
-			}
-			else
-			{
-				Display_Show_Char[4][0]='0';
-				Display_Show_Char[5][0]='0';
-				Display_Show_Char[4][1]=' ';
-				Display_Show_Char[5][1]=' ';				
-			}
-		}
-	}							
-	
+	}		
+	if(Alarm_Repeat_Counter)
+	{
+		Display_Show_Char[DISPLAY_5][0]='0';
+		Display_Show_Char[DISPLAY_6][0]='0';
+		Display_Show_Char[DISPLAY_5][1]=' ';
+		Display_Show_Char[DISPLAY_6][1]=' ';				
+	}						
     if((Ovens_Error[ZONE1] & NO_CONNECTION_NTC)
 	|| (Ovens_Error[ZONE2] & NO_CONNECTION_NTC)
 	|| (Ovens_Error[ZONE3] & NO_CONNECTION_NTC)
 	|| (Ovens_Error[ZONE4] & NO_CONNECTION_NTC))
 	{
-		Display_Show_Char[4][0]=Display_Show_Char[4][1]='F';
-		Display_Show_Char[5][0]=Display_Show_Char[5][1]='3';
-		Display_Show_Point[4][0]=Display_Show_Point[4][1]=RESET;
-		Display_Show_Point[5][0]=Display_Show_Point[5][1]=RESET;					
+		Display_Show_Char[DISPLAY_5][0]=Display_Show_Char[DISPLAY_5][1]='F';
+		Display_Show_Char[DISPLAY_6][0]=Display_Show_Char[DISPLAY_6][1]='3';
+		Display_Show_Point[DISPLAY_5][0]=Display_Show_Point[DISPLAY_5][1]=RESET;
+		Display_Show_Point[DISPLAY_6][0]=Display_Show_Point[DISPLAY_6][1]=RESET;					
 	}
 	else if((Key_Value) && (System == SYSTEM_LOCK))
 	{
-		Start_Timer(KEY_LOCK_DISPLAY_TIMER,KEY_LOCK_DISPLAY_TIMEOUT); 			
-		Display_Show_Char[4][0]=Display_Show_Char[4][1]='L';
-		Display_Show_Char[5][0]=Display_Show_Char[5][1]='o';
-		Display_Show_Point[4][0]=Display_Show_Point[4][1]=RESET;
-		Display_Show_Point[5][0]=Display_Show_Point[5][1]=RESET;
+		Start_Timer(DISPLAY_CLEAR_TIMER,KEY_LOCK_DISPLAY_TIMEOUT); 			
+		Display_Show_Char[DISPLAY_5][0]=Display_Show_Char[DISPLAY_5][1]='L';
+		Display_Show_Char[DISPLAY_6][0]=Display_Show_Char[DISPLAY_6][1]='o';
+		Display_Show_Point[DISPLAY_5][0]=Display_Show_Point[DISPLAY_5][1]=RESET;
+		Display_Show_Point[DISPLAY_6][0]=Display_Show_Point[DISPLAY_6][1]=RESET;
 	}	
-	if(Flag.Display_Flip==RESET)
-	{
-		Display_CharacterWrite(DISPLAY_DB1, Display_Show_Char[4][0]);
-		Display_DotPointWrite(DISPLAY_DB1,Display_Show_Point[4][0]);
-		Display_CharacterWrite(DISPLAY_DB2, Display_Show_Char[5][0]);
-		Display_DotPointWrite(DISPLAY_DB2,Display_Show_Point[5][0]);
-	}
-	else
-	{
-		Display_CharacterWrite(DISPLAY_DB1, Display_Show_Char[4][1]);
-		Display_DotPointWrite(DISPLAY_DB1,Display_Show_Point[4][1]);
-		Display_CharacterWrite(DISPLAY_DB2, Display_Show_Char[5][1]);
-		Display_DotPointWrite(DISPLAY_DB2,Display_Show_Point[5][1]);
-	}	
+	Display_CharacterWrite(DISPLAY_DB1, Display_Show_Char[DISPLAY_5][Flag.Display_Flip]);
+	Display_DotPointWrite(DISPLAY_DB1,Display_Show_Point[DISPLAY_5][Flag.Display_Flip]);
+	Display_CharacterWrite(DISPLAY_DB2, Display_Show_Char[DISPLAY_6][Flag.Display_Flip]);
+	Display_DotPointWrite(DISPLAY_DB2,Display_Show_Point[DISPLAY_6][Flag.Display_Flip]);
 }
 /****************************************************************************/
 void Decrease_High_Step_Zone(void)
@@ -346,16 +322,8 @@ void Zone_Menu_Procces(Zone_t zone)
 		Stop_Timer(ZONE1_PAN_TIMER + zone);
 		Zone_NoPan_Flag[zone]=RESET;
 	}	
-	if(Flag.Display_Flip==RESET)
-	{
-		Display_CharacterWrite(DISPLAY_ZONE(zone), Display_Show_Char[zone][0]);
-		Display_DotPointWrite(DISPLAY_ZONE(zone),Display_Show_Point[zone][0]);
-	}
-	else
-	{
-		Display_CharacterWrite(DISPLAY_ZONE(zone), Display_Show_Char[zone][1]);
-		Display_DotPointWrite(DISPLAY_ZONE(zone),Display_Show_Point[zone][1]);
-	}		
+	Display_CharacterWrite(DISPLAY_ZONE(zone), Display_Show_Char[zone][Flag.Display_Flip]);
+	Display_DotPointWrite(DISPLAY_ZONE(zone),Display_Show_Point[zone][Flag.Display_Flip]);
 }
 /****************************************************************************/
 void Send_Command_Uart(void)
@@ -616,11 +584,7 @@ void Event_Scheduled_Timer(Timers_t timer_id)
 		case FAN_CD_STOP_TIMER: 
 			 Fan_Procces(timer_id);
 		break;
-		case KEY_LOCK_DISPLAY_TIMER:
-			Display_Show_Char[4][0]=Display_Show_Char[4][1]=' ';
-			Display_Show_Char[5][0]=Display_Show_Char[5][1]=' ';
-			Display_Show_Point[4][0]=Display_Show_Point[4][1]=RESET;
-			Display_Show_Point[5][0]=Display_Show_Point[5][1]=RESET;
+		case DISPLAY_CLEAR_TIMER:
 		break;
 		case STATE_PROCCES_TIMER:
 			Start_Timer(STATE_PROCCES_TIMER,STATE_PROCCES_TIMEOUT); 
@@ -669,14 +633,33 @@ void Event_Scheduled_Timer(Timers_t timer_id)
 				else if(System==SYSTEM_LOCK)
 				{
 					Flag.System_Locked=RESET;
+					Start_Timer(DISPLAY_CLEAR_TIMER,0);
 					System=SYSTEM_ON;
 				}
-			}
-			if(System==SYSTEM_ON)
-			{							
+			}		
+	    break;
+		case MULTI_KEY_PRESS_TIMER: 
+			Display_Show_Char[DISPLAY_5][0]='E';
+			Display_Show_Point[DISPLAY_5][0]=RESET;
+			Display_Show_Char[DISPLAY_6][0]='R';
+			Display_Show_Point[DISPLAY_6][0]=RESET;
+			Display_Show_Char[DISPLAY_5][1]= '0';
+			Display_Show_Point[DISPLAY_5][1]=RESET;
+			Display_Show_Char[DISPLAY_6][1]= '3';
+			Display_Show_Point[DISPLAY_6][1]=RESET;							
+			Start_Timer(MULTI_KEY_PRESS_TIMER, _SEC(0.3));
+			Start_Timer(DISPLAY_CLEAR_TIMER, _SEC(2));	
+			Buzzer_Beep(KEY_BEEP_MS); 
+		break;
+		case FAST_KEY_TIMER: 		
+			if((System==SYSTEM_ON) && (Flag.Select_Timer_Display==SET))
+			{
+				Flag.Display_Flip=RESET;
+				Start_Timer(MENU_TIMEOUT_TIMER,MENU_TIMEOUT);
+				Start_Timer(DISPLAY_FLIP_TIMER,DISPLAY_FLIP_TIMEOUT);				
 				if(Key_Value == KEY_S1)
 				{
-					Start_Timer(KEY_LONG_PRESS_TIMER,_SEC(0.5));	
+					Start_Timer(FAST_KEY_TIMER,FAST_KEY_TIMEOUT);
 					if(Timer_Set_Value>=10)
 					{
 						Buzzer_Beep(KEY_BEEP_MS);
@@ -689,7 +672,7 @@ void Event_Scheduled_Timer(Timers_t timer_id)
 				}
 				else if(Key_Value == KEY_S6)
 				{
-					Start_Timer(KEY_LONG_PRESS_TIMER,_SEC(0.5));	
+					Start_Timer(FAST_KEY_TIMER,FAST_KEY_TIMEOUT);	
 					if(Timer_Set_Value<=89)
 					{
 						Buzzer_Beep(KEY_BEEP_MS);
@@ -699,68 +682,47 @@ void Event_Scheduled_Timer(Timers_t timer_id)
 					{
 						Timer_Set_Value=99;								
 					}	
-				}				
-			}			
-	    break;
-		case MULTI_KEY_PRESS_TIMER: 
-			if(((KEY_S1 | KEY_S6) == Key_Value) && (System==SYSTEM_OFF))
-			{								
-				Start_Timer(MULTI_KEY_PRESS_TIMER,VERSION_SHOW_TIMEOUT);
+				}	
+			}	
+			else if(((KEY_S1 | KEY_S6) == Key_Value) || (Version_Show))
+			{			
+				Start_Timer(FAST_KEY_TIMER,VERSION_SHOW_TIMEOUT);
+				Start_Timer(DISPLAY_CLEAR_TIMER,VERSION_SHOW_TIMEOUT);				
+				Version_Show++;	
 				switch(Version_Show)
 				{
-					case 0:	
-					case 1:	
-						Version_Show=2;
+					case 0:							
+					case 1:
 						Buzzer_Beep(KEY_BEEP_MS);
-						Display_Show_Char[4][0]='H';
-						Display_Show_Point[4][0]=RESET;
-						Display_Show_Char[5][0]='R';
-						Display_Show_Point[5][0]=RESET;
-						
-						Display_Show_Char[4][1]=(HARDWARE_VERSION/10)+'0';
-						Display_Show_Point[4][1]=SET;
-						Display_Show_Char[5][1]=(HARDWARE_VERSION%10)+'0';
-						Display_Show_Point[5][1]=RESET;						
+						Display_Show_Char[DISPLAY_5][0]=Display_Show_Char[DISPLAY_5][1]='H';
+						Display_Show_Point[DISPLAY_5][0]=Display_Show_Point[DISPLAY_5][1]=RESET;
+						Display_Show_Char[DISPLAY_6][0]=Display_Show_Char[DISPLAY_6][1]='R';
+						Display_Show_Point[DISPLAY_6][0]=Display_Show_Point[DISPLAY_6][1]=RESET;
 					break;
-					case 2:	
-					default:
-						Version_Show=1;
+					case 2:		
+						Display_Show_Char[DISPLAY_5][0]=Display_Show_Char[DISPLAY_5][1]=(HARDWARE_VERSION/10)+'0';
+						Display_Show_Point[DISPLAY_5][0]=Display_Show_Point[DISPLAY_5][1]=SET;
+						Display_Show_Char[DISPLAY_6][0]=Display_Show_Char[DISPLAY_6][1]=(HARDWARE_VERSION%10)+'0';
+						Display_Show_Point[DISPLAY_6][0]=Display_Show_Point[DISPLAY_6][1]=RESET;						
+					break;
+					case 3:
 						Buzzer_Beep(KEY_BEEP_MS);
-						Display_Show_Char[4][0]='S';
-						Display_Show_Point[4][0]=RESET;
-						Display_Show_Char[5][0]='R';
-						Display_Show_Point[5][0]=RESET;
-						
-						Display_Show_Char[4][1]=(SOFTWARE_VERSION/10)+'0';
-						Display_Show_Point[4][1]=SET;
-						Display_Show_Char[5][1]= (SOFTWARE_VERSION%10)+'0';
-						Display_Show_Point[5][1]=RESET;		
+						Display_Show_Char[DISPLAY_5][0]=Display_Show_Char[DISPLAY_5][1]='S';
+						Display_Show_Point[DISPLAY_5][0]=Display_Show_Point[DISPLAY_5][1]=RESET;
+						Display_Show_Char[DISPLAY_6][0]=Display_Show_Char[DISPLAY_6][1]='R';
+						Display_Show_Point[DISPLAY_6][0]=Display_Show_Point[DISPLAY_6][1]=RESET;
+					break;	
+					default:
+						Version_Show=0;
+						Display_Show_Char[DISPLAY_5][0]=Display_Show_Char[DISPLAY_5][1]=(SOFTWARE_VERSION/10)+'0';
+						Display_Show_Point[DISPLAY_5][0]=Display_Show_Point[DISPLAY_5][1]=SET;
+						Display_Show_Char[DISPLAY_6][0]=Display_Show_Char[DISPLAY_6][1]=(SOFTWARE_VERSION%10)+'0';
+						Display_Show_Point[DISPLAY_6][0]=Display_Show_Point[DISPLAY_6][1]=RESET;
+						Stop_Timer(FAST_KEY_TIMER);	
 					break;																				
-				}
-			}
-			else if(Version_Show)
-			{
-				Version_Show=0;
-				Display_Show_Char[4][0]=Display_Show_Char[4][1]=' ';
-				Display_Show_Char[5][0]=Display_Show_Char[5][1]=' ';
-				Display_Show_Point[4][0]=Display_Show_Point[4][1]=RESET;
-				Display_Show_Point[5][0]=Display_Show_Point[5][1]=RESET;					
-			}			
-			else 
-			{
-				Display_Show_Char[4][0]='E';
-				Display_Show_Point[4][0]=RESET;
-				Display_Show_Char[5][0]='R';
-				Display_Show_Point[5][0]=RESET;
-				Display_Show_Char[4][1]= '0';
-				Display_Show_Point[4][1]=RESET;
-				Display_Show_Char[5][1]= '3';
-				Display_Show_Point[5][1]=RESET;							
-				Alarm_Repeat_Counter=ALARM_REPEAT_VALUE;
-				Start_Timer(ALARM_TONE_TIMER,ALARM_TONE_TIMEOUT);
-			}
+				}	
+			}						
 		break;
-		case TIMER_FAST_MODE_TIMER: break;
 		default:break;
 	}	
 }
@@ -775,7 +737,7 @@ DEFINE_ISR( TIMER_ISR, 0x1C ) // 1mSec
 	
     Fan_Control_Tick_Ms();
     
-    Buzzer_Ms_Tick();   
+    Buzzer_Ms_Tick();       
 }
 /****************************************************************************/
 void USER_PROGRAM_INITIAL(void)
@@ -811,7 +773,7 @@ void USER_PROGRAM_INITIAL(void)
  	FanSpeed_Control_AB(FAN_OFF);
  	FanSpeed_Control_CD(FAN_OFF); 	  
  	  
-    Buzzer_Beep(20);
+    Buzzer_Beep(START_BEEP_MS);
       
 	Display_CharacterWrite(DISPLAY_DB1, '8');
 	Display_CharacterWrite(DISPLAY_DB2, '8');
@@ -840,7 +802,7 @@ void USER_PROGRAM_INITIAL(void)
 void USER_PROGRAM(void)
 {	
 	//-------------------
-	Refresh_Display();
+    Refresh_Display();
 	//-------------------
 	Procces_Uart();
 	//-------------------
@@ -866,11 +828,7 @@ void USER_PROGRAM(void)
 			Alarm_Repeat_Counter=0;
 		}
 		Stop_Timer(KEY_LONG_PRESS_TIMER);	
-		if(Version_Show==0)
-		{		
-			Stop_Timer(MULTI_KEY_PRESS_TIMER);				
-		}
-		Stop_Timer(TIMER_FAST_MODE_TIMER);					
+		Stop_Timer(MULTI_KEY_PRESS_TIMER);								
 	}
 	else if(Flag.First_Pressed==RESET)// tounch keys
 	{	
@@ -881,6 +839,8 @@ void USER_PROGRAM(void)
 		Flag.Display_Flip=RESET;
 		Start_Timer(MENU_TIMEOUT_TIMER,MENU_TIMEOUT);// for key sync.
 		Start_Timer(DISPLAY_FLIP_TIMER,DISPLAY_FLIP_TIMEOUT);// for key sync.
+		
+		Start_Timer(FAST_KEY_TIMER,FAST_KEY_TIMEOUT); // for timer
 		
 		if(System==SYSTEM_LOCK)
 		{			
@@ -983,14 +943,12 @@ void USER_PROGRAM(void)
 						}
 					break;
 			case KEY_S1:
-				Start_Timer(KEY_LONG_PRESS_TIMER,_SEC(1));
 				if(Timer_Set_Value)
 				{
 					Timer_Set_Value--;
 				}		
 				break;			
-			case KEY_S6:
-				Start_Timer(KEY_LONG_PRESS_TIMER,_SEC(1));
+			case KEY_S6:				
 				if(Timer_Set_Value<99)
 				{
 					Timer_Set_Value++;				
@@ -1018,58 +976,50 @@ void USER_PROGRAM(void)
 				Start_Timer(MULTI_KEY_PRESS_TIMER,MULTI_KEY_PRESS_TIMEOUT);	
 			}
 		}
-		else if((j<=1) && (Version_Show == 0))
+		else if(j<=1)
 		{
-			Stop_Timer(MULTI_KEY_PRESS_TIMER);					
-		}
-				
-			if(Select_Zone!=ZONE_NONE)
-			{
-				Flag.Display_Flip=RESET;
-			}
-			Start_Timer(MENU_TIMEOUT_TIMER,MENU_TIMEOUT);// for key sync.
-			if(Version_Show==0)
-			{
-				Start_Timer(DISPLAY_FLIP_TIMER,DISPLAY_FLIP_TIMEOUT);// for key sync.
-			}
-			switch(Key_Value)
-			{
-				case KEY_S1:
-					Slider_Value=0;
-					break;
-				case KEY_S1|KEY_S2:
-					Slider_Value=0;
-					break;					
-				case KEY_S2:
-					Slider_Value=1;
-					break;
-				case KEY_S2|KEY_S3:
-					Slider_Value=2;
-					break;					
-				case KEY_S3:
-					Slider_Value=3;
-					break;
-				case KEY_S3|KEY_S4:
-					Slider_Value=4;
-					break;					
-				case KEY_S4:
-					Slider_Value=5;
-					break;
-				case KEY_S4|KEY_S5:
-					Slider_Value=6;
-					break;						
-				case KEY_S5:
-					Slider_Value=7;
-					break;
-				case KEY_S5|KEY_S6:
-					Slider_Value=8;
-					break;					
-				case KEY_S6:
-					Slider_Value=9;
-					break;
-				default:
-					break;
-			}	
+			Stop_Timer(MULTI_KEY_PRESS_TIMER);				
+			Start_Timer(DISPLAY_FLIP_TIMER,DISPLAY_FLIP_TIMEOUT);// for key sync.							
+		}				
+		Start_Timer(MENU_TIMEOUT_TIMER,MENU_TIMEOUT);// for key sync.
+		switch(Key_Value)
+		{
+			case KEY_S1:
+				Slider_Value=0;
+				break;
+			case KEY_S1|KEY_S2:
+				Slider_Value=0;
+				break;					
+			case KEY_S2:
+				Slider_Value=1;
+				break;
+			case KEY_S2|KEY_S3:
+				Slider_Value=2;
+				break;					
+			case KEY_S3:
+				Slider_Value=3;
+				break;
+			case KEY_S3|KEY_S4:
+				Slider_Value=4;
+				break;					
+			case KEY_S4:
+				Slider_Value=5;
+				break;
+			case KEY_S4|KEY_S5:
+				Slider_Value=6;
+				break;						
+			case KEY_S5:
+				Slider_Value=7;
+				break;
+			case KEY_S5|KEY_S6:
+				Slider_Value=8;
+				break;					
+			case KEY_S6:
+				Slider_Value=9;				
+				break;
+			default:
+				break;
+		}	
 	}	
 //-------------------------------
 }
