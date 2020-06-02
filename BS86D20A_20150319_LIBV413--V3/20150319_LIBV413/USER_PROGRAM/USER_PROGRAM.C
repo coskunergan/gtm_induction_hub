@@ -25,6 +25,8 @@ FlagStatus_t Zone_NoPan_Flag[4]={0};
 uint8_t Display_Show_Char[NUMBEROFDISPLAY][2];
 FlagStatus_t Display_Show_Point[NUMBEROFDISPLAY][2];
 uint8_t Version_Show=0;
+uint8_t Fan_Coff_AB=0;
+uint8_t Fan_Coff_CD=0;
 uint8_t i,j;
 uint8_t Timer_Set_Value=0;
 uint8_t Alarm_Repeat_Counter=0;
@@ -271,12 +273,7 @@ void Zone_Procces(Zone_t zone)
 	}
 	else if(System == SYSTEM_ON || System == SYSTEM_LOCK)
 	{															
-		if(Zone_NoPan_Flag[zone]==SET)		
-		{		
-			Display_Show_Char[zone][0]='U';
-			Display_Show_Char[zone][1]='_';	
-		}
-		else if(Select_Zone == zone)
+		if(Select_Zone == zone)
 		{			
 			if(Flag.Select_Timer_Display==RESET)
 			{
@@ -293,23 +290,33 @@ void Zone_Procces(Zone_t zone)
 			Display_Show_Char[zone][1]=' ';					
 		}	
 		else if(Oven_Step[zone] > STEP_0)
-		{				
-			Start_Timer(SYSTEM_OFF_TIMER,SYSTEM_OFF_TIMEOUT);
-			if(Oven_Step[zone]==STEP_B)
-			{
-				Display_Show_Char[zone][0]=Display_Show_Char[zone][1]='P';	
+		{		
+			Start_Timer(SYSTEM_OFF_TIMER,SYSTEM_OFF_TIMEOUT);			
+			if(Zone_NoPan_Flag[zone]==SET)		
+			{		
+				Display_Show_Char[zone][0]='U';
+				Display_Show_Char[zone][1]='_';	
 			}
-			else
+			else								
 			{
-				Display_Show_Char[zone][0]=Display_Show_Char[zone][1]=Oven_Step[zone] + '0';
-			}
-			if(Is_Timer_Active(ZONE1_PAN_TIMER + zone)==RESET)
-			{
-				Start_Timer(ZONE1_PAN_TIMER + zone, PAN_TIMEOUT); 
+				if(Oven_Step[zone]==STEP_B)
+				{
+					Display_Show_Char[zone][0]=Display_Show_Char[zone][1]='P';	
+				}
+				else
+				{
+					Display_Show_Char[zone][0]=Display_Show_Char[zone][1]=Oven_Step[zone] + '0';
+				}
+				if(Is_Timer_Active(ZONE1_PAN_TIMER + zone)==RESET)
+				{
+					Start_Timer(ZONE1_PAN_TIMER + zone, PAN_TIMEOUT); 
+				}
 			}
 		}
 		else
 		{
+			Stop_Timer(ZONE1_PAN_TIMER + zone);
+			Zone_NoPan_Flag[zone]=RESET;
 			Display_Show_Char[zone][0]=Display_Show_Char[zone][1]='-';												
 		}						
 	}	
@@ -373,12 +380,12 @@ void Receive_Packet_Handle(Zone_t zone)
 		Ovens_Error[zone]|=OVERHEAT;
 		if(zone == ZONE1 || zone == ZONE2)
 		{
-	    	Start_Timer(FAN_AB_STOP_TIMER, _SEC(10)); 
+	    	Fan_Coff_AB=20;
 			FanSpeed_Control_AB(FAN_MAX);  				    		
 		}
 		else
 		{
-	    	Start_Timer(FAN_CD_STOP_TIMER, _SEC(10)); 
+			Fan_Coff_CD=20;
 			FanSpeed_Control_CD(FAN_MAX);  	
 		}
 	}				     		
@@ -427,70 +434,69 @@ void Zone_State_Procces(void)
 	Zone_Procces(ZONE4);
 }
 /****************************************************************************/
-void Fan_Procces(Timers_t timer)
-{     	        		
-	if(FAN_AB_STOP_TIMER == timer)
+void Fan_Procces(void)
+{     	        
+	//-----------------------
+   	Fan_Coff_AB+=Oven_Step[ZONE1]+Oven_Step[ZONE2];
+   	if(Fan_Coff_AB>40)
+   	{
+   		Fan_Coff_AB=40;				
+   	}	 		
+	if(Fan_Coff_AB==0)
 	{
-  		switch(Oven_Step[ZONE1]|Oven_Step[ZONE2])    		
-	    {
-	    	case 0:	
-	    	Start_Timer(FAN_AB_STOP_TIMER, FAN_PROCCES_TIMEOUT);
-	    	FanSpeed_Control_AB(FAN_OFF);	
-	    	break;
-	    	case 1:
-	    	case 2:  	 
-	    	Start_Timer(FAN_AB_STOP_TIMER, _SEC(3)); 		
-	    	FanSpeed_Control_AB(FAN_SILENCE);
-	    	break;
-	    	case 3:
-	    	case 4:
-	        Start_Timer(FAN_AB_STOP_TIMER, _SEC(5));   	    		
-	    	FanSpeed_Control_AB(FAN_LOW);
-	    	break;   
-	    	case 5:
-	    	case 6:   	    		
-	    	case 7:
-	    	Start_Timer(FAN_AB_STOP_TIMER, _SEC(10)); 
-	    	FanSpeed_Control_AB(FAN_MID);
-	    	break;    		
-	    	case 8:  
-	    	default: 	    	
-	    	Start_Timer(FAN_AB_STOP_TIMER, _SEC(10)); 
-	    	FanSpeed_Control_AB(FAN_MAX);    		
-	    	break;    		 		
-	   	}  
+		FanSpeed_Control_AB(FAN_OFF);
 	}
-	else //if(FAN_CD_STOP_TIMER == timer)
+	else if(Fan_Coff_AB<=10)
 	{
-		switch(Oven_Step[ZONE3]|Oven_Step[ZONE4])    		
-	   	{
-	    	case 0:	
-	    	Start_Timer(FAN_CD_STOP_TIMER, FAN_PROCCES_TIMEOUT);
-	    	FanSpeed_Control_CD(FAN_OFF);	
-	    	break;
-	    	case 1:
-	    	case 2:  	 
-	    	Start_Timer(FAN_CD_STOP_TIMER, _SEC(3)); 		
-	    	FanSpeed_Control_CD(FAN_SILENCE);
-	    	break;
-	    	case 3:
-	    	case 4:
-	    	Start_Timer(FAN_CD_STOP_TIMER, _SEC(5));  	    		
-	    	FanSpeed_Control_CD(FAN_LOW);
-	    	break;   
-	    	case 5:
-	    	case 6:   	    		
-	    	case 7:
-	    	Start_Timer(FAN_CD_STOP_TIMER, _SEC(10)); 
-	    	FanSpeed_Control_CD(FAN_MID);
-	    	break;    		
-	    	case 8:  
-	    	default: 	    	
-	    	Start_Timer(FAN_CD_STOP_TIMER, _SEC(10)); 
-	    	FanSpeed_Control_CD(FAN_MAX);    		
-	    	break;    		 		
-	   	}  	
-	}      	
+		Fan_Coff_AB-=1;
+		FanSpeed_Control_AB(FAN_SILENCE);
+	}
+	else if((Fan_Coff_AB>10)&&(Fan_Coff_AB<=30))
+	{
+		Fan_Coff_AB-=2;
+		FanSpeed_Control_AB(FAN_LOW);
+	}
+	else if((Fan_Coff_AB>30)&&(Fan_Coff_AB<=35))
+	{
+		Fan_Coff_AB-=3;		
+		FanSpeed_Control_AB(FAN_MID);
+	}
+	else if((Fan_Coff_AB>35)&&(Fan_Coff_AB<=40))
+	{
+		Fan_Coff_AB-=4;
+		FanSpeed_Control_AB(FAN_MAX);  
+	}	
+	//-----------------------
+   	Fan_Coff_CD+=Oven_Step[ZONE3]+Oven_Step[ZONE4];
+   	if(Fan_Coff_CD>40)
+   	{
+   		Fan_Coff_CD=40;				
+   	}	 		
+	if(Fan_Coff_CD==0)
+	{
+		FanSpeed_Control_CD(FAN_OFF);
+	}
+	else if(Fan_Coff_CD<=10)
+	{
+		Fan_Coff_CD-=1;
+		FanSpeed_Control_CD(FAN_SILENCE);
+	}
+	else if((Fan_Coff_CD>10)&&(Fan_Coff_CD<=30))
+	{
+		Fan_Coff_CD-=2;
+		FanSpeed_Control_CD(FAN_LOW);
+	}
+	else if((Fan_Coff_CD>30)&&(Fan_Coff_CD<=35))
+	{
+		Fan_Coff_CD-=3;		
+		FanSpeed_Control_CD(FAN_MID);
+	}
+	else if((Fan_Coff_CD>35)&&(Fan_Coff_CD<=40))
+	{
+		Fan_Coff_CD-=4;
+		FanSpeed_Control_CD(FAN_MAX);  
+	}	
+	//-----------------------		
 }
 /****************************************************************************/
 void Key_Procces(void)
@@ -735,15 +741,12 @@ void Event_Scheduled_Timer(Timers_t timer_id)
 			if(Zone_NoPan_Flag[timer_id-ZONE1_PAN_TIMER]==SET)
 			{				
 				Oven_Step[timer_id-ZONE1_PAN_TIMER]=STEP_0;
-				Zone_NoPan_Flag[timer_id-ZONE1_PAN_TIMER]=RESET;
 			}
 			else
 			{
-				Stop_Timer(ZONE1_ALARM_TIMER + (timer_id-ZONE1_PAN_TIMER));
 				Zone_NoPan_Flag[timer_id-ZONE1_PAN_TIMER]=SET;
 				Start_Timer(timer_id, PAN_EXIT_TIMEOUT);	
 			}
-			Start_Timer(SYSTEM_OFF_TIMER,SYSTEM_OFF_TIMEOUT);
 		#endif			 				
 		break;
 		case ZONE1_COMMUNICATIN_TIMER:
@@ -796,9 +799,9 @@ void Event_Scheduled_Timer(Timers_t timer_id)
 			Start_Timer(UART_PROCCES_TIMER,UART_PROCCES_TIMEOUT); 
 			Send_Command_Uart(); 
 		break;
-		case FAN_AB_STOP_TIMER: 
-		case FAN_CD_STOP_TIMER: 
-			 Fan_Procces(timer_id);
+		case FAN_PROCCES_TIMER: 
+			 Start_Timer(FAN_PROCCES_TIMER, FAN_PROCCES_TIMEOUT);
+			 Fan_Procces();
 		break;
 		case DISPLAY_CLEAR_TIMER:
 		break;
@@ -966,8 +969,6 @@ DEFINE_ISR( TIMER_ISR, 0x1C ) // 1mSec
     Fan_Control_Tick_Ms();
     
     Buzzer_Ms_Tick();     
-    
-           
 }
 /****************************************************************************/
 void USER_PROGRAM_INITIAL(void)
@@ -1023,8 +1024,7 @@ void USER_PROGRAM_INITIAL(void)
 	Start_Timer(ZONE_STATE_PROCCES_TIMER,ZONE_STATE_PROCCES_TIMEOUT + FULL_SEGMENT_TEST_DELAY);   
 	Start_Timer(UART_PROCCES_TIMER,UART_PROCCES_TIMEOUT);   
 	Start_Timer(DISPLAY_FLIP_TIMER,DISPLAY_FLIP_TIMEOUT);	
-	Start_Timer(FAN_AB_STOP_TIMER, FAN_PROCCES_TIMEOUT);		
-	Start_Timer(FAN_CD_STOP_TIMER, FAN_PROCCES_TIMEOUT);
+	Start_Timer(FAN_PROCCES_TIMER, FAN_PROCCES_TIMEOUT);		
 	Start_Timer(POWER_LIMIT_PROCCES_TIMER,POWER_LIMIT_PROCCES_TIMEOUT);
 	Start_Timer(TIME_DISPLAY_PROCCES_TIMER,TIME_DISPLAY_PROCCES_TIMEOUT);
 		

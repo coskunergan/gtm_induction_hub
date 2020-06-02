@@ -51,10 +51,10 @@ void FanSpeed_Control_AB(FanSpeed_t speed)
 			Pwm_Value_AB=1;
 		break;
 		case FAN_LOW:
-			Pwm_Value_AB=3;
+			Pwm_Value_AB=2;
 		break;
 		case FAN_MID:
-			Pwm_Value_AB=6;
+			Pwm_Value_AB=5;
 		break;
 		case FAN_MAX:
 			Pwm_Value_AB=10;		
