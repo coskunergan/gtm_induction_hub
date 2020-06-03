@@ -378,21 +378,19 @@ void Receive_Packet_Handle(Zone_t zone)
    	if(Receive_Buffer[4]&0x08)
 	{
 		Ovens_Error[zone]|=OVERHEAT;
-		if(zone == ZONE1 || zone == ZONE2)
-		{
-	    	Fan_Coff_AB=20;
-			FanSpeed_Control_AB(FAN_MAX);  				    		
-		}
-		else
-		{
-			Fan_Coff_CD=20;
-			FanSpeed_Control_CD(FAN_MAX);  	
-		}
 	}				     		
     if(Receive_Buffer[5]&0x40)
 	{
 		Ovens_Error[zone]|=NO_CONNECTION_NTC; 
 	}
+	if(zone == ZONE1 || zone == ZONE2)
+	{
+	   	Fan_Coff_AB+=Receive_Buffer[4]&0x3F;			    		
+	}
+	else
+	{
+	   	Fan_Coff_CD+=Receive_Buffer[4]&0x3F;
+	}	
 }
 /****************************************************************************/
 void Procces_Uart_Received(void)
@@ -437,7 +435,6 @@ void Zone_State_Procces(void)
 void Fan_Procces(void)
 {     	        
 	//-----------------------
-   	Fan_Coff_AB+=Oven_Step[ZONE1]+Oven_Step[ZONE2];
    	if(Fan_Coff_AB>40)
    	{
    		Fan_Coff_AB=40;				
@@ -467,7 +464,6 @@ void Fan_Procces(void)
 		FanSpeed_Control_AB(FAN_MAX);  
 	}	
 	//-----------------------
-   	Fan_Coff_CD+=Oven_Step[ZONE3]+Oven_Step[ZONE4];
    	if(Fan_Coff_CD>40)
    	{
    		Fan_Coff_CD=40;				
@@ -867,7 +863,11 @@ void Event_Scheduled_Timer(Timers_t timer_id)
 			Display_Show_Char[DISPLAY_5][1]= '0';
 			Display_Show_Point[DISPLAY_5][1]=RESET;
 			Display_Show_Char[DISPLAY_6][1]= '3';
-			Display_Show_Point[DISPLAY_6][1]=RESET;							
+			Display_Show_Point[DISPLAY_6][1]=RESET;	
+			Oven_Step[ZONE1]=STEP_0;						
+			Oven_Step[ZONE2]=STEP_0;						
+			Oven_Step[ZONE3]=STEP_0;						
+			Oven_Step[ZONE4]=STEP_0;						
 			Start_Timer(MULTI_KEY_PRESS_TIMER, _SEC(0.3));
 			Start_Timer(DISPLAY_CLEAR_TIMER, _SEC(2));	
 			Buzzer_Beep(KEY_BEEP_MS); 
