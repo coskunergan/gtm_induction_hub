@@ -867,7 +867,8 @@ void Event_Scheduled_Timer(Timers_t timer_id)
 			Oven_Step[ZONE1]=STEP_0;						
 			Oven_Step[ZONE2]=STEP_0;						
 			Oven_Step[ZONE3]=STEP_0;						
-			Oven_Step[ZONE4]=STEP_0;						
+			Oven_Step[ZONE4]=STEP_0;
+			Slider_Value=0;						
 			Start_Timer(MULTI_KEY_PRESS_TIMER, _SEC(0.3));
 			Start_Timer(DISPLAY_CLEAR_TIMER, _SEC(2));	
 			Buzzer_Beep(KEY_BEEP_MS); 

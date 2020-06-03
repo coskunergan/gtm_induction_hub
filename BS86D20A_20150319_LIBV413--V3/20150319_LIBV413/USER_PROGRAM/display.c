@@ -76,27 +76,45 @@ void HC595SendValue(uint16_t value)
 void Refresh_Display(void)
 {
 	static uint8_t step=0;	
-	HC595SendValue( (uint16_t)((uint16_t)display_buffer[step]<<8) | display_coms[step] ); 																		
-	step+=2;
-	if(step==NUMBEROFDISPLAY)
-	{
-		step=1;
+#ifdef catode_display
+	if(display_buffer[step])// Skip display if no segment		
+#else
+	if(~display_buffer[step])
+#endif	
+	{				
+		HC595SendValue( (uint16_t)((uint16_t)display_buffer[step]<<8) | display_coms[step] ); 																		
 	}
-	else if(step>NUMBEROFDISPLAY)
-	{
-		step=0;
-	}	
+	step++;
+	step%=NUMBEROFDISPLAY;
 }
 /****************************************************************************/
 void Write_Display(uint8_t index, uint8_t value)
 {
 #ifdef catode_display
-	display_buffer[index]&=(dbit(seg_db));
-	display_buffer[index]|=value;	 
+	display_buffer[index]=value;	 
 #else
-	display_buffer[index]|=~((uint8_t)(dbit(seg_db)));
-	display_buffer[index]&=~(value);
+	display_buffer[index]=~value;
 #endif
+}
+/****************************************************************************/
+void Display_DotPointWrite(Display_t sel, bool dot_point)
+{
+	if(dot_point==TRUE)
+	{
+#ifdef catode_display
+		display_buffer[sel]|=dbit(seg_db); 
+#else
+		display_buffer[sel]&=~(dbit(seg_db));
+#endif		
+	}
+	else
+	{
+#ifdef catode_display
+		display_buffer[sel]&=~(dbit(seg_db));	 
+#else
+		display_buffer[sel]|=dbit(seg_db);
+#endif	
+	}
 }
 /****************************************************************************/
 void Display_CharacterWrite(Display_t sel, char value)
@@ -135,26 +153,6 @@ void Display_CharacterWrite(Display_t sel, char value)
 		default: temp=16; break;//'-'
 	}	
 	Write_Display(sel, display_characters[temp]);
-}
-/****************************************************************************/
-void Display_DotPointWrite(Display_t sel, bool dot_point)
-{
-	if(dot_point==TRUE)
-	{
-#ifdef catode_display
-		display_buffer[sel]|=dbit(seg_db); 
-#else
-		display_buffer[sel]&=~(dbit(seg_db));
-#endif		
-	}
-	else
-	{
-#ifdef catode_display
-		display_buffer[sel]&=~(dbit(seg_db));	 
-#else
-		display_buffer[sel]|=dbit(seg_db);
-#endif	
-	}
 }
 /****************************************************************************/
 /****************************************************************************/
