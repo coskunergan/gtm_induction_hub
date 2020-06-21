@@ -25,9 +25,6 @@ FlagStatus_t Zone_NoPan_Flag[4]={0};
 uint8_t Display_Show_Char[NUMBEROFDISPLAY][2];
 FlagStatus_t Display_Show_Point[NUMBEROFDISPLAY][2];
 uint8_t Version_Show=0;
-uint8_t Fan_Coff_AB=0;
-uint8_t Fan_Coff_CD=0;
-uint8_t i,j;
 uint8_t Timer_Set_Value=0;
 uint8_t Alarm_Repeat_Counter=0;
 const uint8_t Table_Zone[4][11]={
@@ -54,7 +51,7 @@ void System_Shutdown(void)
 	Stop_Timer(FREE_ALARM_TIMER);			
 }
 /****************************************************************************/
-void Timer_Menu_Procces(void)
+void Time_Display_Procces(void)
 {
 	uint16_t temp,delay;
 	uint8_t i,zone;	
@@ -385,11 +382,11 @@ void Receive_Packet_Handle(Zone_t zone)
 	}
 	if(zone == ZONE1 || zone == ZONE2)
 	{
-	   	Fan_Coff_AB+=Receive_Buffer[4]&0x3F;			    		
+	   	Add_AB_Fan_Totalizer(Receive_Buffer[4]&0x3F);			    		
 	}
 	else
 	{
-	   	Fan_Coff_CD+=Receive_Buffer[4]&0x3F;
+	   	Add_CD_Fan_Totalizer(Receive_Buffer[4]&0x3F);
 	}	
 }
 /****************************************************************************/
@@ -431,72 +428,12 @@ void Zone_State_Procces(void)
 	Zone_Procces(ZONE3);
 	Zone_Procces(ZONE4);
 }
-/****************************************************************************/
-void Fan_Procces(void)
-{     	        
-	//-----------------------
-   	if(Fan_Coff_AB>40)
-   	{
-   		Fan_Coff_AB=40;				
-   	}	 		
-	if(Fan_Coff_AB==0)
-	{
-		FanSpeed_Control_AB(FAN_OFF);
-	}
-	else if(Fan_Coff_AB<=10)
-	{
-		Fan_Coff_AB-=1;
-		FanSpeed_Control_AB(FAN_SILENCE);
-	}
-	else if((Fan_Coff_AB>10)&&(Fan_Coff_AB<=30))
-	{
-		Fan_Coff_AB-=2;
-		FanSpeed_Control_AB(FAN_LOW);
-	}
-	else if((Fan_Coff_AB>30)&&(Fan_Coff_AB<=35))
-	{
-		Fan_Coff_AB-=3;		
-		FanSpeed_Control_AB(FAN_MID);
-	}
-	else if((Fan_Coff_AB>35)&&(Fan_Coff_AB<=40))
-	{
-		Fan_Coff_AB-=4;
-		FanSpeed_Control_AB(FAN_MAX);  
-	}	
-	//-----------------------
-   	if(Fan_Coff_CD>40)
-   	{
-   		Fan_Coff_CD=40;				
-   	}	 		
-	if(Fan_Coff_CD==0)
-	{
-		FanSpeed_Control_CD(FAN_OFF);
-	}
-	else if(Fan_Coff_CD<=10)
-	{
-		Fan_Coff_CD-=1;
-		FanSpeed_Control_CD(FAN_SILENCE);
-	}
-	else if((Fan_Coff_CD>10)&&(Fan_Coff_CD<=30))
-	{
-		Fan_Coff_CD-=2;
-		FanSpeed_Control_CD(FAN_LOW);
-	}
-	else if((Fan_Coff_CD>30)&&(Fan_Coff_CD<=35))
-	{
-		Fan_Coff_CD-=3;		
-		FanSpeed_Control_CD(FAN_MID);
-	}
-	else if((Fan_Coff_CD>35)&&(Fan_Coff_CD<=40))
-	{
-		Fan_Coff_CD-=4;
-		FanSpeed_Control_CD(FAN_MAX);  
-	}	
-	//-----------------------		
-}
+
 /****************************************************************************/
 void Key_Procces(void)
 {
+	uint8_t i,j;
+	
 	if(SCAN_CYCLEF) // 10ms
 	{
 		GET_KEY_BITMAP();
@@ -952,7 +889,7 @@ void Event_Scheduled_Timer(Timers_t timer_id)
 		case TIME_DISPLAY_PROCCES_TIMER:
 				Start_Timer(TIME_DISPLAY_PROCCES_TIMER,TIME_DISPLAY_PROCCES_TIMEOUT);
 				disableinterrupt();
-				Timer_Menu_Procces();
+				Time_Display_Procces();
 				enableinterrupt();
 		break;
 		default:break;

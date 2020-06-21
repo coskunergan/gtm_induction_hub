@@ -23,5 +23,8 @@ typedef enum
 void Fan_Control_Tick_Ms(void);
 void FanSpeed_Control_AB(FanSpeed_t speed);
 void FanSpeed_Control_CD(FanSpeed_t speed);
+void Add_AB_Fan_Totalizer(uint8_t value);
+void Add_CD_Fan_Totalizer(uint8_t value);
+void Fan_Procces(void);
 
 #endif 
