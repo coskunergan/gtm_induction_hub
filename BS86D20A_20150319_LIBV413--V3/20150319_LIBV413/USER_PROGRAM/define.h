@@ -7,7 +7,7 @@
  *  Author: Coskun ERGAN
  */
  
- #define SOFTWARE_VERSION  11
+ #define SOFTWARE_VERSION  12
  #define HARDWARE_VERSION  10
  
 //---------------------------
@@ -15,6 +15,9 @@
 //--------------------------- 
  
 #define _SEC(x)  (x*10)
+
+#define PWM_595_CLK _pa0   
+#define PWM_595_DTA _pa2   
   
 #define ST_CP_595_pin_low   _pc2=0 
 #define ST_CP_595_pin_high  _pc2=1

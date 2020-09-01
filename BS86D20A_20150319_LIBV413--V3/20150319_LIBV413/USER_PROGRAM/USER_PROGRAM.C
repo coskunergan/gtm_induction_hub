@@ -360,6 +360,14 @@ void Send_Command_Uart(void)
 	
 	Uart_Send_Buffer(uart_buffer,9);
 	
+	if(Oven_Step[oven])
+	{
+		Led_Pwm_Set(oven,1);
+	}
+	else
+	{
+		Led_Pwm_Set(oven,0);	
+	}
 	oven++;			
 }
 /****************************************************************************/
@@ -907,6 +915,8 @@ DEFINE_ISR( TIMER_ISR, 0x1C ) // 1mSec
     Fan_Control_Tick_Ms();
     
     Buzzer_Ms_Tick();     
+    
+    Led_Pwm_Ms_Tick();
 }
 /****************************************************************************/
 void USER_PROGRAM_INITIAL(void)
