@@ -9,11 +9,14 @@ typedef union
     uint8_t Value;
     struct
     {
-        unsigned First_Pressed: 1;
-        unsigned Display_Flip : 1;
+        unsigned First_Pressed	: 1;
+        unsigned Display_Flip 	: 1;
         unsigned Select_Timer_Display : 1;
-        unsigned System_Locked : 1;
-        unsigned Show_Version  : 1;
+        unsigned System_Locked 	: 1;
+        unsigned Show_Version  	: 1;
+        unsigned Inflow_Setable : 1;        
+        unsigned Bridge_AB 		: 1;    
+        unsigned Bridge_CD 		: 1;    
 
     };
 }Global_Flag_t;

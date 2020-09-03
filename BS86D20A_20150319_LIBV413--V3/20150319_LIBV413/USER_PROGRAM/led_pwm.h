@@ -1,5 +1,5 @@
 /*
- *  LEd Pwm Control Headers
+ *  Led Pwm Control Headers
  *
  *  Created on: Aug 14, 2020
  *

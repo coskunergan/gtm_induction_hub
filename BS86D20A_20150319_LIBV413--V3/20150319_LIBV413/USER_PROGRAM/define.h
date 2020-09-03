@@ -16,8 +16,11 @@
  
 #define _SEC(x)  (x*10)
 
-#define PWM_595_CLK _pa0   
+#define PWM_595_CLK _pa0
 #define PWM_595_DTA _pa2   
+
+#define INFLOW_PWM  	_pa2
+#define INFLOW_ON_OFF 	_pa0
   
 #define ST_CP_595_pin_low   _pc2=0 
 #define ST_CP_595_pin_high  _pc2=1
@@ -56,7 +59,7 @@
 #define PAN_TIMEOUT  				_SEC(5)
 #define PAN_EXIT_TIMEOUT  			_SEC(55)
 #define DISPLAY_FLIP_TIMEOUT  		_SEC(0.5)
-#define KEY_LONG_PRESS_TIMEOUT 		_SEC(3)
+#define KEY_LONG_PRESS_TIMEOUT 		_SEC(2)
 #define KEY_LOCK_DISPLAY_TIMEOUT 	_SEC(1)
 #define MULTI_KEY_FAIL_TIMEOUT  	_SEC(10)
 #define MULTI_KEY_PRESS_TIMEOUT     _SEC(10)
@@ -65,6 +68,7 @@
 #define FAST_KEY_TIMEOUT			_SEC(0.5)
 #define POWER_LIMIT_PROCCES_TIMEOUT _SEC(0.5)
 #define TIME_DISPLAY_PROCCES_TIMEOUT _SEC(0.2)
+#define INFLOW_PROCCES_TIMEOUT 		_SEC(0.2)
 
 #define ALARM_REPEAT_VALUE	30
 
