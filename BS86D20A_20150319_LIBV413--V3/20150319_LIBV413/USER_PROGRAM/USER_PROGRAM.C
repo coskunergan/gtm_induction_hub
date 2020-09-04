@@ -1,5 +1,5 @@
 /*
- *  Demo Project
+ *  GTM IND Project
  *
  *  Created on: Apr 19, 2020
  *
@@ -7,15 +7,6 @@
  */
  
 #include  "USER_PROGRAM.H"  
-
-//!!!!!!!!!!!!!!!!!!!!!!!!
-//#define TEST_MODE  
-//!!!!!!!!!!!!!!!!!!!!!!!!
-
-//#define CN4_LED_PWM  
-#define CN4_INFLOW  
-//#define SLIDER_MODE
-#define FAN_SWAP
 
 /****************************************************************************/
 
@@ -41,13 +32,14 @@ const uint8_t Table_Zone[4][11]={
 						{POWER_TABLE_ZONE4},
 						};		
 uint8_t Receive_Buffer[16];
-uint8_t Receive_Byte;										
+uint8_t Receive_Byte;	
+uint8_t Zone_Reduction[4]={0,0,0,0};
+const uint8_t Power_Reduction_Table[4][2]={POWER_REDUCTION_TABLE};							
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
 void System_Shutdown(void)
 {
-	Buzzer_Beep(KEY_BEEP_MS);
 	System=SYSTEM_OFF;		
 	Flag.Select_Timer_Display=RESET;
 	Flag.Bridge_AB=RESET;
@@ -359,6 +351,7 @@ void Zone_Procces(Zone_t zone)
 void Send_Command_Uart(void)
 {
 	static uint8_t oven=0;
+	uint8_t temp;
 	uint8_t uart_buffer[9];
 	uint16_t crc;
 	
@@ -394,8 +387,22 @@ void Send_Command_Uart(void)
 		default:
 		break;
 	}
-	uart_buffer[4]|=Table_Zone[oven][Oven_Step[oven]];
-	
+	temp=Table_Zone[oven][Oven_Step[oven]];
+	if((Zone_Reduction[oven] == 0) && (temp > Zone_Reduction[oven]))
+	{
+		if(Is_Timer_Active(ZONE1_POWER_REDUCTION_TIMER+oven)==RESET)
+		{
+			Start_Timer(ZONE1_POWER_REDUCTION_TIMER+oven,POWER_REDUCTION_TIMEOUT);		
+		}	
+	}
+	if(Zone_Reduction[oven] > 0)
+	{
+		if(temp > Zone_Reduction[oven])
+		{
+			temp=Zone_Reduction[oven];
+		}
+	}
+	uart_buffer[4]|=temp;
 	crc=Calc_CRC16(uart_buffer,5);
 	
 	uart_buffer[5]=(uint8_t)(crc>>8);	
@@ -448,7 +455,7 @@ void Receive_Packet_Handle(Zone_t zone)
 	}
 	if(zone == ZONE1 || zone == ZONE2)
 	{
-		#ifdef FAN_SWAP
+		#ifdef FAN_SWAP_ACTIVE
 	   		Add_CD_Fan_Totalizer(Receive_Buffer[4]&0x3F);		    		
 		#else
 			Add_AB_Fan_Totalizer(Receive_Buffer[4]&0x3F);			    		
@@ -456,7 +463,7 @@ void Receive_Packet_Handle(Zone_t zone)
 	}
 	else
 	{
-		#ifdef FAN_SWAP
+		#ifdef FAN_SWAP_ACTIVE
 	   		Add_AB_Fan_Totalizer(Receive_Buffer[4]&0x3F);
 		#else
 			Add_CD_Fan_Totalizer(Receive_Buffer[4]&0x3F);			    		
@@ -506,7 +513,6 @@ void Zone_State_Procces(void)
 	Zone_Procces(ZONE3);
 	Zone_Procces(ZONE4);
 }
-
 /****************************************************************************/
 void Key_Procces(void)
 {
@@ -550,6 +556,7 @@ void Key_Procces(void)
 		{			
 			if(Key_Value == KEY_ON_OFF)
 			{
+				Buzzer_Beep(KEY_BEEP_MS);				
 				System_Shutdown();									
 			}
 		}
@@ -601,6 +608,7 @@ void Key_Procces(void)
 					 	Buzzer_Beep(KEY_BEEP_MS);
 					}
 					break;
+				#ifdef BRIDGE_AB_ACTIVE
 				case KEY_ZONE1|KEY_ZONE2:	
 						Buzzer_Beep(KEY_BEEP_MS);
 						if(Select_Zone==ZONE2)
@@ -618,13 +626,15 @@ void Key_Procces(void)
 							Zone_NoPan_Flag[ZONE2]=RESET;							
 						}
 					break;			
-				case KEY_ZONE3|KEY_ZONE4:	
+				#endif
+				#ifdef BRIDGE_CD_ACTIVE					
+				case KEY_ZONE3|KEY_ZONE4:				
 						Buzzer_Beep(KEY_BEEP_MS);
 						if(Select_Zone==ZONE4)
 						{
 							Select_Zone=ZONE_NONE;
 							Flag.Select_Timer_Display=RESET;
-							Flag.Bridge_CD=RESET;	
+							Flag.Bridge_CD=RESET;
 							Oven_Step[ZONE3]=STEP_0;													
 						}
 						else
@@ -634,7 +644,8 @@ void Key_Procces(void)
 							Slider_Value=Oven_Step[ZONE4];
 							Zone_NoPan_Flag[ZONE4]=RESET;							
 						}
-					break;								
+					break;	
+				#endif							
 				case KEY_ZONE1:										
 						if(Flag.Bridge_AB==RESET)
 						{
@@ -888,6 +899,7 @@ void Key_Procces(void)
 /****************************************************************************/
 void Event_Scheduled_Timer(Timers_t timer_id)
 {
+	uint8_t oven;
 	switch(timer_id)
 	{
 		case ZONE1_BOOST_TIMER: 				
@@ -945,6 +957,7 @@ void Event_Scheduled_Timer(Timers_t timer_id)
 		case SYSTEM_OFF_TIMER: 		
 			if(System!=SYSTEM_OFF)
 			{
+				Buzzer_Beep(KEY_BEEP_MS);
 				System_Shutdown();		
 				Start_Timer(SYSTEM_OFF_TIMER,SYSTEM_OFF_TIMEOUT);
 			}
@@ -1132,6 +1145,40 @@ void Event_Scheduled_Timer(Timers_t timer_id)
 				Time_Display_Procces();
 				enableinterrupt();
 		break;
+		case ZONE1_POWER_REDUCTION_TIMER:
+		case ZONE2_POWER_REDUCTION_TIMER:
+		case ZONE3_POWER_REDUCTION_TIMER:
+		case ZONE4_POWER_REDUCTION_TIMER:		
+			oven=timer_id-ZONE1_POWER_REDUCTION_TIMER;			
+			if(Zone_Reduction[oven] == 0)
+			{			
+				if(Table_Zone[oven][Oven_Step[oven]] > Zone_Reduction[oven])
+				{
+					Start_Timer(timer_id, POWER_REDUCTION_TIMEOUT);
+					Zone_Reduction[oven]=Power_Reduction_Table[oven][0];
+				}					
+			}
+			else
+			{													
+				if(Table_Zone[oven][Oven_Step[oven]] > Zone_Reduction[oven])
+				{
+					Start_Timer(timer_id, POWER_REDUCTION_TIMEOUT);	
+					Zone_Reduction[oven]=Power_Reduction_Table[oven][1];										
+				}
+				else
+				{
+					if(Zone_Reduction[oven] != Power_Reduction_Table[oven][0])	
+					{
+						Start_Timer(timer_id, POWER_REDUCTION_TIMEOUT);	
+						Zone_Reduction[oven] = Power_Reduction_Table[oven][0];// turn back prev step
+					}
+					else
+					{
+						Zone_Reduction[oven] = 0;						
+					}									
+				}				
+			}
+		break;
 		default:break;
 	}	
 }
@@ -1189,7 +1236,9 @@ void USER_PROGRAM_INITIAL(void)
  	FanSpeed_Control_AB(FAN_OFF);
  	FanSpeed_Control_CD(FAN_OFF); 	  
  	  
+    #ifndef TEST_MODE
     Buzzer_Beep(START_BEEP_MS);
+    #endif
       
 	Display_CharacterWrite(DISPLAY_DB1, '8');
 	Display_CharacterWrite(DISPLAY_DB2, '8');

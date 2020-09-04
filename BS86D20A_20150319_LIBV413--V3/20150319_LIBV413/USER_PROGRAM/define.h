@@ -14,7 +14,21 @@
 #define POWER_LIMIT  2800
 //--------------------------- 
  
+//!!!!!!!!!!!!!!!!!!!!!!!!
+//#define TEST_MODE  
+//!!!!!!!!!!!!!!!!!!!!!!!!
+
+//#define CN4_LED_PWM  
+#define CN4_INFLOW  
+//#define SLIDER_MODE
+#define FAN_SWAP_ACTIVE
+#define BRIDGE_AB_ACTIVE
+#define BRIDGE_CD_ACTIVE 
+ 
+//---------------------------
+
 #define _SEC(x)  (x*10)
+#define _MIN(x)  (_SEC(x)*60)
 
 #define PWM_595_CLK _pa0
 #define PWM_595_DTA _pa2   
@@ -51,9 +65,9 @@
 #define ZONE_STATE_PROCCES_TIMEOUT	_SEC(0.1)
 #define UART_PROCCES_TIMEOUT		_SEC(0.2)
 #define FAN_PROCCES_TIMEOUT			_SEC(1)
-#define SYSTEM_OFF_TIMEOUT  		_SEC(60)
+#define SYSTEM_OFF_TIMEOUT  		_MIN(1)
 #define ALARM_BEEP_TIMEOUT 			_SEC(30)
-#define BOOST_TIMEOUT   			_SEC(300)
+#define BOOST_TIMEOUT   			_MIN(5)
 #define MENU_TIMEOUT    			_SEC(5)
 #define ZONE_COMMUNICATIN_TIMEOUT 	_SEC(30)
 #define PAN_TIMEOUT  				_SEC(5)
@@ -68,7 +82,7 @@
 #define FAST_KEY_TIMEOUT			_SEC(0.5)
 #define POWER_LIMIT_PROCCES_TIMEOUT _SEC(0.5)
 #define TIME_DISPLAY_PROCCES_TIMEOUT _SEC(0.2)
-#define INFLOW_PROCCES_TIMEOUT 		_SEC(0.2)
+#define POWER_REDUCTION_TIMEOUT 	_MIN(10)
 
 #define ALARM_REPEAT_VALUE	30
 

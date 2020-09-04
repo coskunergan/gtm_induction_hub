@@ -102,3 +102,10 @@
                     _1200W, \
                     _1500W
                     
+// All Zone Reduction Power Table                    
+#define POWER_REDUCTION_TABLE    \
+				{_1200W,_1000W}, \
+				{_1200W,_1000W}, \
+				{_1200W,_1000W}, \
+				{_1200W,_1000W} 			
+						                    
